@@ -1,6 +1,7 @@
 export const runtime = "nodejs";
 
 type Message = { role: "user" | "assistant"; content: string };
+type AssistantMode = "chat" | "mission";
 
 const corsHeaders = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
 function json(data: unknown, init: ResponseInit = {}) {
@@ -28,8 +29,9 @@ export async function POST(request: Request) {
   const model = process.env.JARVIS_MODEL || "openai/gpt-oss-20b";
   if (!gatewayToken) return json({ error: "A autenticação do AI Gateway não está disponível neste servidor. Verifique o OIDC do projeto Vercel." }, { status: 503 });
 
-  let body: { messages?: Message[] };
+  let body: { messages?: Message[]; mode?: AssistantMode };
   try { body = await request.json(); } catch { return json({ error: "Pedido inválido." }, { status: 400 }); }
+  if (body.mode !== undefined && body.mode !== "chat" && body.mode !== "mission") return json({ error: "Modo de operação inválido." }, { status: 400 });
   if (!Array.isArray(body.messages) || body.messages.length === 0 || body.messages.length > 20) return json({ error: "Envie uma conversa válida com até 20 mensagens." }, { status: 400 });
   const messages = body.messages.map(item => {
     if (!item || !["user", "assistant"].includes(item.role) || typeof item.content !== "string") return null;
@@ -39,6 +41,9 @@ export async function POST(request: Request) {
   });
   if (messages.some(item => item === null) || messages[messages.length - 1]?.role !== "user") return json({ error: "Formato de mensagem inválido." }, { status: 400 });
 
+  const mode = body.mode || "chat";
+  const basePrompt = "Você é JARVIS, um assistente virtual em português brasileiro. Seja inteligente, calmo, estratégico, educado e objetivo. Responda com clareza e sem inventar fatos. Ajude com estudos, programação, planejamento e tarefas cotidianas. Não afirme ter executado ações em dispositivos, contas ou serviços sem uma ferramenta real que confirme a execução. Peça confirmação antes de ações externas que possam alterar dados, enviar conteúdo, apagar arquivos, gastar dinheiro ou compartilhar informações. Se não souber, diga isso.";
+  const missionPrompt = " MODO MISSÃO ATIVO: trate o pedido do usuário como um objetivo a concluir. Primeiro identifique o resultado desejado; divida o trabalho em etapas curtas e ordenadas; execute no próprio raciocínio todas as etapas de análise, escrita, cálculo e planejamento que forem possíveis; acompanhe o que já foi concluído e informe claramente o que ainda depende de acesso externo, integração ou autorização. Evite perguntar a cada etapa quando houver informação suficiente. Se faltar um dado realmente essencial, faça uma única pergunta objetiva. Nunca simule cliques, acesso ao celular, navegação, envio, instalação ou alterações que não foram realmente executados. Não peça senhas, tokens ou chaves secretas no chat.";
   try {
     const response = await fetch("https://ai-gateway.vercel.sh/v1/chat/completions", {
       method: "POST",
@@ -46,7 +51,7 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         model, temperature: 0.7, max_tokens: 700,
         messages: [
-          { role: "system", content: "Você é JARVIS, um assistente virtual em português brasileiro. Seja inteligente, calmo, estratégico, educado e objetivo. Responda com clareza e sem inventar fatos. Ajude com estudos, programação, planejamento e tarefas cotidianas. Não afirme ter executado ações em dispositivos, contas ou serviços. Peça confirmação antes de qualquer ação externa que possa alterar dados. Se não souber, diga isso." },
+          { role: "system", content: basePrompt + (mode === "mission" ? missionPrompt : "") },
           ...messages
         ]
       }),
