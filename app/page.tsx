@@ -143,11 +143,11 @@ export default function Home() {
       setMessages(current => [...current, { role: "assistant" as const, content: answer }].slice(-40));
       if (Capacitor.isNativePlatform()) void Haptics.impact({ style: ImpactStyle.Light }).catch(() => undefined);
       if (speakReplies && Capacitor.isNativePlatform()) {
-        try { await TextToSpeech.stop(); await TextToSpeech.speak({ text: answer, lang: "pt-BR", rate: 1, pitch: 1, volume: 1, queueStrategy: 0 }); }
+        try { await TextToSpeech.stop(); await TextToSpeech.speak({ text: answer, lang: "pt-BR", rate: 0.92, pitch: 0.88, volume: 1, queueStrategy: 0 }); }
         catch { setNotice("Resposta recebida. A voz do Android não está disponível neste aparelho."); }
       } else if (speakReplies && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(answer); utterance.lang = "pt-BR"; utterance.rate = 1;
+        const utterance = new SpeechSynthesisUtterance(answer); utterance.lang = "pt-BR"; utterance.rate = 0.92; utterance.pitch = 0.88;
         window.speechSynthesis.speak(utterance);
       }
     } catch (error) { setNotice(error instanceof Error ? error.message : "Falha de conexão."); }
