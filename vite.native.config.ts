@@ -6,10 +6,5 @@ export default defineConfig({
   root: "native",
   base: "./",
   esbuild: { jsx: "automatic" },
-  build: {
-    outDir: "../www",
-    emptyOutDir: true,
-    sourcemap: false,
-    target: "es2020"
-  }
+  build: { outDir: "../www", emptyOutDir: true, sourcemap: false, target: "es2020" }
 });
