@@ -3,9 +3,7 @@ import { createRoot } from "react-dom/client";
 import Home from "../app/page";
 import "../app/globals.css";
 
-declare global {
-  interface Window { JARVIS_API_BASE?: string }
-}
+declare global { interface Window { JARVIS_API_BASE?: string } }
 
 class StartupBoundary extends React.Component<{children: React.ReactNode}, {failed: boolean}> {
   state = { failed: false };
@@ -16,7 +14,6 @@ class StartupBoundary extends React.Component<{children: React.ReactNode}, {fail
     return this.props.children;
   }
 }
-
 window.JARVIS_API_BASE = "https://jarvis-ia-guts-cd80.vercel.app";
 const root = document.getElementById("root");
 if (root) createRoot(root).render(<StartupBoundary><Home /></StartupBoundary>);
