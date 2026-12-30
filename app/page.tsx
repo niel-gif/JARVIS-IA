@@ -1,6 +1,10 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { Capacitor } from "@capacitor/core";
+import { AppLauncher } from "@capacitor/app-launcher";
+import { Haptics, ImpactStyle } from "@capacitor/haptics";
+import { SpeechRecognition } from "@capacitor-community/speech-recognition";
 import { Accessibility, AudioLines, Camera, MessageSquareText, Mic, Plus, Scan, Send, SlidersHorizontal, Sparkles, VolumeX, X } from "lucide-react";
 import Orb3D from "../native/Orb3D";
 
@@ -81,6 +85,22 @@ export default function Home() {
     event?.preventDefault();
     const text = (override ?? message).trim();
     if (!text || busy) return;
+    const appMatch = /^(?:jarvis[, ]*)?(?:abra|abrir|abre|inicie|iniciar)\s+(whatsapp|youtube|chrome|spotify|instagram|telegram|google maps|maps)$/i.exec(text);
+    if (appMatch && Capacitor.isNativePlatform()) {
+      const app = appMatch[1].toLowerCase();
+      const packages: Record<string, string> = { whatsapp:"com.whatsapp", youtube:"com.google.android.youtube", chrome:"com.android.chrome", spotify:"com.spotify.music", instagram:"com.instagram.android", telegram:"org.telegram.messenger", "google maps":"com.google.android.apps.maps", maps:"com.google.android.apps.maps" };
+      try {
+        const result = await AppLauncher.openUrl({ url: packages[app] });
+        if (!result.completed) throw new Error("Android não confirmou a abertura.");
+        await Haptics.impact({ style: ImpactStyle.Light }).catch(() => undefined);
+        setMessages(current => [...current, { role:"user", content:text }, { role:"assistant", content:`Abrindo ${appMatch[1]}.` }].slice(-40));
+        setMessage(""); setNotice("");
+      } catch {
+        setMessages(current => [...current, { role:"user", content:text }, { role:"assistant", content:`Não consegui abrir ${appMatch[1]}. Verifique se está instalado.` }].slice(-40));
+        setMessage("");
+      }
+      return;
+    }
     const next = [...messages, { role: "user" as const, content: text }].slice(-20);
     setMessages(next); setMessage(""); setNotice(""); setBusy(true);
     try {
@@ -91,6 +111,7 @@ export default function Home() {
       const answer = String(data.message || "").trim();
       if (!answer) throw new Error("A resposta veio vazia. Tente novamente.");
       setMessages(current => [...current, { role: "assistant" as const, content: answer }].slice(-40));
+      if (Capacitor.isNativePlatform()) void Haptics.impact({ style: ImpactStyle.Light }).catch(() => undefined);
       if (speakReplies && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(answer); utterance.lang = "pt-BR"; utterance.rate = 1;
@@ -100,8 +121,26 @@ export default function Home() {
     finally { setBusy(false); }
   }
 
-  function toggleVoice() {
-    if (voiceOn) { recognitionRef.current?.stop(); setVoiceOn(false); return; }
+  async function toggleVoice() {
+    if (voiceOn) {
+      try { if (Capacitor.isNativePlatform()) await SpeechRecognition.stop(); else recognitionRef.current?.stop(); } catch {}
+      setVoiceOn(false); return;
+    }
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const available = await SpeechRecognition.available();
+        if (!available.available) { setNotice("Reconhecimento de voz indisponível neste Android."); return; }
+        await SpeechRecognition.requestPermissions();
+        setVoiceOn(true); setNotice("Ouvindo… fale seu comando.");
+        await Haptics.impact({ style: ImpactStyle.Light }).catch(() => undefined);
+        const result = await SpeechRecognition.start({ language:"pt-BR", maxResults:1, prompt:"Fale com JARVIS", partialResults:false, popup:true });
+        const transcript = result.matches?.[0]?.trim();
+        if (transcript) await submitMessage(undefined, transcript);
+        else setNotice("Não captei uma frase. Tente novamente.");
+      } catch (error) { setNotice(error instanceof Error ? error.message : "Falha ao iniciar reconhecimento de voz."); }
+      finally { setVoiceOn(false); }
+      return;
+    }
     const w = window as SpeechWindow;
     const RecognitionConstructor = w.SpeechRecognition || w.webkitSpeechRecognition;
     if (!RecognitionConstructor) { setNotice("Este navegador não oferece reconhecimento de voz. Você ainda pode digitar."); return; }
@@ -111,8 +150,7 @@ export default function Home() {
     recognition.onerror = () => { setNotice("Não consegui captar sua voz. Verifique a permissão do microfone."); setVoiceOn(false); };
     recognition.onend = () => setVoiceOn(false);
     recognitionRef.current = recognition;
-    try { recognition.start(); setVoiceOn(true); setNotice("Ouvindo… fale seu comando."); }
-    catch { setVoiceOn(false); setNotice("Não foi possível iniciar o microfone."); }
+    try { recognition.start(); setVoiceOn(true); setNotice("Ouvindo… fale seu comando."); } catch { setVoiceOn(false); setNotice("Não foi possível iniciar o microfone."); }
   }
 
   function newChat() {
