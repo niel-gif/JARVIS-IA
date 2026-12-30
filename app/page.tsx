@@ -1,7 +1,10 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { Capacitor } from "@capacitor/core";
+import { Capacitor, registerPlugin } from "@capacitor/core";
+
+type BackgroundAssistantPlugin = { start(): Promise<void>; stop(): Promise<void>; };
+const BackgroundAssistant = registerPlugin<BackgroundAssistantPlugin>("BackgroundAssistant");
 import { AppLauncher } from "@capacitor/app-launcher";
 import { Haptics, ImpactStyle } from "@capacitor/haptics";
 import { SpeechRecognition } from "@capacitor-community/speech-recognition";
@@ -60,6 +63,7 @@ export default function Home() {
   const [busy, setBusy] = useState(false);
   const [missionMode, setMissionMode] = useState(false);
   const [voiceOn, setVoiceOn] = useState(false);
+  const [backgroundOn, setBackgroundOn] = useState(false);
   const [speakReplies, setSpeakReplies] = useState(true);
   const [notice, setNotice] = useState("");
   const [largeText, setLargeText] = useState(false);
@@ -125,6 +129,14 @@ export default function Home() {
     finally { setBusy(false); }
   }
 
+  async function toggleBackground() {
+    if (!Capacitor.isNativePlatform()) { setNotice("O modo de segundo plano está disponível no APK Android."); return; }
+    try {
+      if (backgroundOn) { await BackgroundAssistant.stop(); setBackgroundOn(false); setNotice("Modo de segundo plano desativado."); }
+      else { await BackgroundAssistant.start(); setBackgroundOn(true); setNotice("JARVIS em segundo plano. O Android exibirá uma notificação persistente."); }
+    } catch { setNotice("Não foi possível iniciar o serviço. Verifique as permissões e tente novamente."); }
+  }
+
   async function toggleVoice() {
     if (voiceOn) {
       try { if (Capacitor.isNativePlatform()) await SpeechRecognition.stop(); else recognitionRef.current?.stop(); } catch {}
@@ -170,6 +182,7 @@ export default function Home() {
         <div className="ultron-brand"><span>J A R V I S</span><small><i /> Standalone</small></div>
         <nav className="ultron-actions" aria-label="Controles do JARVIS">
           <button aria-label="Aumentar texto" title="Acessibilidade" onClick={() => setLargeText(v => !v)}><Accessibility /></button>
+          <button aria-label={backgroundOn ? "Desativar segundo plano" : "Ativar segundo plano"} title={backgroundOn ? "Segundo plano ativo" : "Ativar segundo plano"} onClick={toggleBackground}><Accessibility /></button>
           <button aria-label="Ir para conversa" title="Conversa" onClick={() => inputRef.current?.focus()}><MessageSquareText /></button>
           <button aria-label="Personalizar JARVIS" title="Personalizar" onClick={() => setSettingsOpen(v => !v)}><SlidersHorizontal /></button>
           <button className={`mission-switch ${missionMode ? "active" : ""}`} aria-label={missionMode ? "Desativar Modo Missão" : "Ativar Modo Missão"} aria-pressed={missionMode} title="Modo Missão" onClick={() => setMissionMode(v => !v)}><Sparkles /></button>
@@ -206,7 +219,7 @@ export default function Home() {
         <div className="deck-status">
           <div className={voiceOn ? "deck-status-item active" : "deck-status-item"}><i /> <span>CANAL DE VOZ</span><b>{voiceOn ? "OUVINDO" : "EM ESPERA"}</b></div>
           <div className={busy ? "deck-status-item active" : "deck-status-item"}><i /> <span>PROCESSAMENTO</span><b>{busy ? "ATIVO" : "DISPONÍVEL"}</b></div>
-          <div className="deck-status-item"><i /> <span>HISTÓRICO</span><b>LOCAL</b></div>
+          <div className={backgroundOn ? "deck-status-item active" : "deck-status-item"}><i /> <span>SEGUNDO PLANO</span><b>{backgroundOn ? "ATIVO" : "DESATIVADO"}</b></div>
         </div>
       </section>
 
