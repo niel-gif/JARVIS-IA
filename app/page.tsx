@@ -173,7 +173,7 @@ export default function Home() {
         await SpeechRecognition.requestPermissions();
         setVoiceOn(true); setNotice("Ouvindo… fale seu comando.");
         await Haptics.impact({ style: ImpactStyle.Light }).catch(() => undefined);
-        const result = await SpeechRecognition.start({ language:"pt-BR", maxResults:1, prompt:"Fale com JARVIS", partialResults:false, popup:true });
+        const result = await SpeechRecognition.start({ language:"pt-BR", maxResults:1, partialResults:false, popup:false });
         const transcript = result.matches?.[0]?.trim();
         if (transcript) await submitMessage(undefined, transcript);
         else setNotice("Não captei uma frase. Tente novamente.");
