@@ -1,0 +1,55 @@
+export const runtime = "nodejs";
+
+type Message = { role: "user" | "assistant"; content: string };
+const recentRequests = new Map<string, { count: number; resetAt: number }>();
+
+function allowed(request: Request) {
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const now = Date.now();
+  const current = recentRequests.get(forwarded);
+  if (!current || current.resetAt < now) { recentRequests.set(forwarded, { count: 1, resetAt: now + 60_000 }); return true; }
+  if (current.count >= 12) return false;
+  current.count += 1;
+  return true;
+}
+
+export async function POST(request: Request) {
+  if (!allowed(request)) return Response.json({ error: "Muitas mensagens em pouco tempo. Aguarde um minuto e tente novamente." }, { status: 429 });
+  const apiKey = process.env.AI_GATEWAY_API_KEY;
+  const model = process.env.JARVIS_MODEL;
+  if (!apiKey || !model) return Response.json({ error: "O cérebro do JARVIS ainda precisa ser configurado. Adicione AI_GATEWAY_API_KEY e JARVIS_MODEL nas variáveis de ambiente da hospedagem." }, { status: 503 });
+
+  let body: { messages?: Message[] };
+  try { body = await request.json(); } catch { return Response.json({ error: "Pedido inválido." }, { status: 400 }); }
+  if (!Array.isArray(body.messages) || body.messages.length === 0 || body.messages.length > 20) return Response.json({ error: "Envie uma conversa válida com até 20 mensagens." }, { status: 400 });
+  const messages = body.messages.map(item => {
+    if (!item || !["user", "assistant"].includes(item.role) || typeof item.content !== "string") return null;
+    const content = item.content.trim();
+    if (!content || content.length > 4000) return null;
+    return { role: item.role, content };
+  });
+  if (messages.some(item => item === null) || messages[messages.length - 1]?.role !== "user") return Response.json({ error: "Formato de mensagem inválido." }, { status: 400 });
+
+  try {
+    const response = await fetch("https://ai-gateway.vercel.sh/v1/chat/completions", {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model, temperature: 0.7, max_tokens: 700,
+        messages: [
+          { role: "system", content: "Você é JARVIS, um assistente virtual em português brasileiro. Seja inteligente, calmo, estratégico, educado e objetivo. Responda com clareza e sem inventar fatos. Ajude com estudos, programação, planejamento e tarefas cotidianas. Não afirme ter executado ações em dispositivos, contas ou serviços. Peça confirmação antes de qualquer ação externa que possa alterar dados. Se não souber, diga isso." },
+          ...messages
+        ]
+      }),
+      signal: AbortSignal.timeout(45_000)
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok) { console.error("AI Gateway error:", response.status, data?.error?.message || "unknown"); return Response.json({ error: "O serviço de IA não respondeu corretamente. Tente novamente em instantes." }, { status: 502 }); }
+    const answer = data?.choices?.[0]?.message?.content;
+    if (typeof answer !== "string" || !answer.trim()) return Response.json({ error: "O serviço de IA retornou uma resposta vazia." }, { status: 502 });
+    return Response.json({ message: answer.trim() }, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    console.error("JARVIS request failed:", error);
+    return Response.json({ error: "Falha de conexão com o serviço de IA. Tente novamente." }, { status: 502 });
+  }
+}
