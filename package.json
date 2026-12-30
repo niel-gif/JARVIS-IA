@@ -20,7 +20,8 @@
     "@capacitor/app-launcher": "^7.0.4",
     "@capacitor/haptics": "^7.0.5",
     "@capacitor-community/speech-recognition": "^7.0.1",
-    "@capacitor-community/text-to-speech": "^6.1.0"
+    "@capacitor-community/text-to-speech": "^6.1.0",
+    "@capacitor/app": "^7.0.2"
   },
   "devDependencies": {
     "@types/node": "^22.15.30",
