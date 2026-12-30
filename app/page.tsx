@@ -76,7 +76,8 @@ export default function Home() {
     const next = [...messages, { role: "user" as const, content: text }].slice(-20);
     setMessages(next); setMessage(""); setNotice(""); setBusy(true);
     try {
-      const response = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: next }) });
+      const apiBase = (window as Window & { JARVIS_API_BASE?: string }).JARVIS_API_BASE || "";
+      const response = await fetch(`${apiBase}/api/chat`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: next }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Não consegui responder agora.");
       const answer = String(data.message || "").trim();
