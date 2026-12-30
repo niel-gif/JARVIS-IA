@@ -33,10 +33,14 @@ export default function Orb3D({ color = "#258cff", intensity = 0.9, animated = t
           varying vec3 vNormal;
           varying vec3 vPosition;
           void main() {
-            vNormal = normalize(normalMatrix * normal);
             vec3 p = position;
-            float n = sin(p.x*5.0 + uTime*1.3)*sin(p.y*4.0-uTime*1.1)*cos(p.z*4.5+uTime);
-            p += normal * n * 0.035;
+            float a = sin(p.x*3.1 + p.z*2.4 + uTime*0.72);
+            float b = cos(p.y*3.7 - p.x*1.8 - uTime*0.61);
+            float c = sin(p.z*4.2 + p.y*2.1 + uTime*0.48);
+            float d = cos(p.x*6.0 - p.y*3.0 + uTime*0.35);
+            float displacement = (a*b*0.48 + b*c*0.32 + c*d*0.20) * 0.055;
+            p += normal * displacement;
+            vNormal = normalize(normalMatrix * normal);
             vPosition = p;
             gl_Position = projectionMatrix * modelViewMatrix * vec4(p,1.0);
           }`,
@@ -46,16 +50,33 @@ export default function Orb3D({ color = "#258cff", intensity = 0.9, animated = t
           uniform float uPower;
           varying vec3 vNormal;
           varying vec3 vPosition;
+          float hash31(vec3 p) {
+            p = fract(p * 0.1031);
+            p += dot(p, p.yzx + 33.33);
+            return fract((p.x + p.y) * p.z);
+          }
+          float noise3(vec3 p) {
+            vec3 i = floor(p), f = fract(p);
+            f = f*f*(3.0-2.0*f);
+            return mix(mix(mix(hash31(i),hash31(i+vec3(1,0,0)),f.x),
+                           mix(hash31(i+vec3(0,1,0)),hash31(i+vec3(1,1,0)),f.x),f.y),
+                       mix(mix(hash31(i+vec3(0,0,1)),hash31(i+vec3(1,0,1)),f.x),
+                           mix(hash31(i+vec3(0,1,1)),hash31(i+vec3(1,1,1)),f.x),f.y),f.z);
+          }
           void main() {
             vec3 n = normalize(vNormal);
-            float rim = pow(1.0 - abs(dot(n, vec3(0.0,0.0,1.0))), 2.2);
-            float bands = 0.5 + 0.5*sin(vPosition.y*23.0 + sin(vPosition.x*11.0+uTime*1.7)*2.0 - uTime*2.0);
-            float veins = pow(max(0.0, bands), 7.0);
-            float pulse = 0.82 + 0.18*sin(uTime*2.4);
-            vec3 base = uColor * (0.16 + rim*0.95 + veins*0.52);
-            base += vec3(0.12,0.42,0.9)*veins*0.7;
-            base += vec3(0.55,0.82,1.0)*pow(rim,4.0)*0.65;
-            gl_FragColor = vec4(base * pulse * uPower, 0.78 + rim*0.2);
+            vec3 p = vPosition * 4.0;
+            p += vec3(uTime*0.22, -uTime*0.17, uTime*0.13);
+            float cloud = noise3(p) * 0.55 + noise3(p*1.9 + 4.7) * 0.30 + noise3(p*3.4 - 2.1) * 0.15;
+            float filaments = pow(max(0.0, 1.0 - abs(cloud - 0.48) * 5.8), 3.0);
+            float rim = pow(1.0 - abs(dot(n, vec3(0.0,0.0,1.0))), 2.0);
+            float pulse = 0.88 + 0.12*sin(uTime*1.8);
+            vec3 deepBlue = uColor * (0.10 + cloud*0.34);
+            vec3 energy = uColor * filaments * 0.52;
+            vec3 edge = vec3(0.42,0.76,1.0) * rim * 0.45;
+            vec3 base = deepBlue + energy + edge;
+            base += vec3(0.12,0.38,0.72) * cloud * cloud * 0.32;
+            gl_FragColor = vec4(base * pulse * uPower, 0.58 + rim*0.22 + filaments*0.12);
           }`,
         transparent: true,
         blending: THREE.AdditiveBlending,
@@ -111,14 +132,14 @@ export default function Orb3D({ color = "#258cff", intensity = 0.9, animated = t
         pts.push(new THREE.Vector3(Math.cos(a)*2.0,Math.sin(a)*2.0,0));
       }
       const geo=new THREE.BufferGeometry().setFromPoints(pts);
-      const arc=new THREE.Line(geo,new THREE.LineBasicMaterial({color:blue,transparent:true,opacity:0.65*intensity,blending:THREE.AdditiveBlending}));
+      const arc=new THREE.Line(geo,new THREE.LineBasicMaterial({color:blue,transparent:true,opacity:0.38*intensity,blending:THREE.AdditiveBlending}));
       arc.rotation.set(i*0.29,i*0.41,i*0.17);
       root.add(arc); arcs.push(arc);
     }
 
-    const center = new THREE.Mesh(new THREE.SphereGeometry(0.045,24,24),new THREE.MeshBasicMaterial({color:"#ffffff"}));
+    const center = new THREE.Mesh(new THREE.SphereGeometry(0.028,24,24),new THREE.MeshBasicMaterial({color:"#ffffff"}));
     root.add(center);
-    const glow = new THREE.PointLight(blue,3.2,5);
+    const glow = new THREE.PointLight(blue,1.8,4);
     root.add(glow);
 
     const resize=()=>{
