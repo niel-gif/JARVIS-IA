@@ -237,8 +237,7 @@ export default function Home() {
         {messages.length === 0 ? (
           <>
             <button className="core-button" aria-label="Toque no núcleo para falar com JARVIS" onClick={toggleVoice}>
-              <span className="core-ticks" />
-              <Orb3D color={accent} intensity={intensity} animated={animations} variant={orbStyle} />              <span className="core-glow" /><span className="core-star" /><span className="core-particles" />
+              <Orb3D color={accent} intensity={intensity} animated={animations} variant={orbStyle} />
             </button>
             <div className="tap-hint">{voiceOn ? "Canal de voz ativo · ouvindo" : missionMode ? "Modo Missão ativo · descreva seu objetivo" : "Toque no reator para iniciar uma sessão"}</div>
             <h1>{greeting}, operador.</h1>
