@@ -15,7 +15,11 @@
     "react": "19.1.1",
     "react-dom": "19.1.1",
     "lucide-react": "^0.468.0",
-    "three": "^0.182.0"
+    "three": "^0.182.0",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/app-launcher": "^7.0.4",
+    "@capacitor/haptics": "^7.0.5",
+    "@capacitor-community/speech-recognition": "^7.0.1"
   },
   "devDependencies": {
     "@types/node": "^22.15.30",
