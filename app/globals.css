@@ -226,3 +226,10 @@ button:focus-visible,input:focus-visible{outline:2px solid #69b2ff;outline-offse
 @keyframes orb-halo{50%{opacity:.55;transform:scale(1.12)}}
 @media(max-width:420px){.ultron-shell{padding-left:18px;padding-right:18px}.command-deck .core-button{width:min(94vw,390px);height:min(94vw,390px);max-height:49vh;max-width:49vh}.command-deck .tap-hint{font-size:9px}.ultron-composer{height:70px}.command-deck .ultron-chat{max-height:44svh}.chat-core{width:min(60vw,220px);height:min(60vw,220px)}}
 @media(prefers-reduced-motion:reduce){.orb3d-halo{animation:none}}
+
+/* Classic J.A.R.V.I.S. plasma reactor finish */
+.jarvis-orb3d{isolation:isolate;overflow:visible}
+.jarvis-orb3d canvas{position:relative;z-index:1;filter:drop-shadow(0 0 9px color-mix(in srgb,var(--accent) 48%,transparent))}
+.orb3d-halo{inset:7%;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--accent) 38%,transparent) 0%,color-mix(in srgb,var(--accent) 17%,transparent) 29%,transparent 69%);filter:blur(34px);opacity:.95;animation:jarvis-reactor-breathe 4.2s ease-in-out infinite}
+@keyframes jarvis-reactor-breathe{0%,100%{transform:scale(.92);opacity:.68}50%{transform:scale(1.13);opacity:1}}
+@media(prefers-reduced-motion:reduce){.orb3d-halo{animation:none}}
