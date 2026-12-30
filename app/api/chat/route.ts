@@ -69,6 +69,7 @@ export async function POST(request: Request) {
     groq: { endpoint: "https://api.groq.com/openai/v1/chat/completions", token: groqKey, model: requestedModel || process.env.JARVIS_MODEL || "openai/gpt-oss-20b", name: "Groq" },
     openai: { endpoint: "https://api.openai.com/v1/chat/completions", token: suppliedKey, model: requestedModel || "gpt-4.1-mini", name: "OpenAI" },
     gemini: { endpoint: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", token: suppliedKey, model: requestedModel || "gemini-2.5-flash", name: "Google Gemini" },
+    openrouter: { endpoint: "https://openrouter.ai/api/v1/chat/completions", token: suppliedKey, model: requestedModel || "openrouter/free", name: "OpenRouter (modelos grátis)" },
     gateway: { endpoint: "https://ai-gateway.vercel.sh/v1/chat/completions", token: suppliedKey || gatewayToken, model: requestedModel || process.env.JARVIS_MODEL || "openai/gpt-oss-20b", name: "Vercel AI Gateway" },
   };
   const selected = providers[provider];
