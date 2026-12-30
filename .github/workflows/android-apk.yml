@@ -50,7 +50,7 @@ jobs:
         run: npm install
 
       - name: Install Capacitor and native web bundler
-        run: npm install --no-save @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7 vite@6.4.1 @vitejs/plugin-react@4.7.0
+        run: npm install --no-save @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7 @capacitor/app@7 vite@6.4.1 @vitejs/plugin-react@4.7.0
 
       - name: Build bundled app interface
         run: npm run build:native
@@ -299,9 +299,9 @@ jobs:
               if (now - lastWakeAt < 15000) return;
               lastWakeAt = now;
               updateStatus("Palavra JARVIS detectada. Aguardando você abrir o assistente.");
-              Intent open = getPackageManager().getLaunchIntentForPackage(getPackageName());
-              if (open == null) return;
-              open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+              Intent open = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("jarvis://wake"), this);
+              open.setClass(this, MainActivity.class);
+              open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
               PendingIntent pending = PendingIntent.getActivity(
                 this, 3, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
               );
@@ -344,6 +344,26 @@ jobs:
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           sed -i '/<uses-permission android:name="android.permission.INTERNET"/a\    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />' "$MANIFEST"
           sed -i 's#</application>#    <service android:name=".AssistantBackgroundService" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="microphone" />\n  </application>#' "$MANIFEST"
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          path = Path("android/app/src/main/AndroidManifest.xml")
+          content = path.read_text()
+          pattern = r'(<activity\b[^>]*android:name="\.MainActivity"[^>]*>)(.*?)(</activity>)'
+          match = re.search(pattern, content, re.S)
+          if not match:
+              raise SystemExit("MainActivity não encontrada no AndroidManifest.xml")
+          deep_link = """
+                  <intent-filter>
+                      <action android:name="android.intent.action.VIEW" />
+                      <category android:name="android.intent.category.DEFAULT" />
+                      <category android:name="android.intent.category.BROWSABLE" />
+                      <data android:scheme="jarvis" android:host="wake" />
+                  </intent-filter>
+          """
+          content = content[:match.end(2)] + deep_link + content[match.end(2):]
+          path.write_text(content)
+          PY
 
       - name: Apply JARVIS launcher icon
         shell: bash
