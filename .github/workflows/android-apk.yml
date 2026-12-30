@@ -6,6 +6,9 @@ on:
     paths:
       - "capacitor.config.json"
       - "www/**"
+      - "app/**"
+      - "package.json"
+      - "package-lock.json"
       - ".github/workflows/android-apk.yml"
 
 permissions:
