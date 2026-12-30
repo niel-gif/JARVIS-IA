@@ -69,6 +69,29 @@ jobs:
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           sed -i '/<application/i\    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />' "$MANIFEST"
 
+      - name: Apply JARVIS launcher icon
+        shell: bash
+        run: |
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
+          cat > android/app/src/main/res/values/jarvis_colors.xml <<'EOF'
+          <resources><color name="jarvis_icon_background">#061426</color></resources>
+          EOF
+          cat > android/app/src/main/res/drawable/jarvis_launcher_foreground.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <path android:fillColor="#00000000" android:strokeColor="#258CFF" android:strokeWidth="2.2" android:pathData="M54,13 A41,41 0,1 0,54 95 A41,41 0,1 0,54 13"/>
+            <path android:fillColor="#00000000" android:strokeColor="#9DEAFF" android:strokeWidth="1.4" android:pathData="M54,5 C86,20 99,44 92,67 C84,91 59,101 34,88 C9,75 7,43 25,23 C33,14 43,9 54,5"/>
+            <path android:fillColor="#DDF8FF" android:pathData="M38,72 L38,35 L49,35 L54,44 L59,35 L70,35 L70,72 L60,72 L60,52 L54,61 L48,52 L48,72 Z"/>
+            <path android:fillColor="#FFFFFF" android:pathData="M54,49 A5,5 0,1 0,54 59 A5,5 0,1 0,54 49"/>
+          </vector>
+          EOF
+          cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@color/jarvis_icon_background"/>
+            <foreground android:drawable="@drawable/jarvis_launcher_foreground"/>
+          </adaptive-icon>
+          EOF
+          cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+
       - name: Build debug APK
         working-directory: android
         run: |
