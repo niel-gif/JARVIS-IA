@@ -9,6 +9,45 @@ type RecognitionEvent = { results: ArrayLike<ArrayLike<RecognitionResult>> };
 type Recognition = { lang: string; continuous: boolean; interimResults: boolean; onresult: ((event: RecognitionEvent) => void) | null; onerror: (() => void) | null; onend: (() => void) | null; start: () => void; stop: () => void };
 type SpeechWindow = Window & { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
 
+function inlineFormat(value: string) {
+  return value.split(/(\\*\\*.*?\\*\\*|\\*[^*]+\\*|\x60[^\x60]+\x60)/g).map((part, index) => {
+    if (part.startsWith("**") && part.endsWith("**")) return <strong key={index}>{part.slice(2, -2)}</strong>;
+    if (part.startsWith("*") && part.endsWith("*")) return <em key={index}>{part.slice(1, -1)}</em>;
+    if (part.startsWith("\x60") && part.endsWith("\x60")) return <code key={index}>{part.slice(1, -1)}</code>;
+    return <span key={index}>{part}</span>;
+  });
+}
+
+function FormattedMessage({ content }: { content: string }) {
+  const lines = content.split("\\n");
+  const blocks: React.ReactNode[] = [];
+  let list: string[] = [];
+  let listType: "ul" | "ol" | null = null;
+  const flush = () => {
+    if (!listType || !list.length) return;
+    const items = list.map((line, index) => <li key={index}>{inlineFormat(line)}</li>);
+    blocks.push(listType === "ul" ? <ul className="message-list" key={blocks.length}>{items}</ul> : <ol className="message-list" key={blocks.length}>{items}</ol>);
+    list = []; listType = null;
+  };
+  lines.forEach((raw, index) => {
+    const line = raw.trim();
+    if (!line) { flush(); return; }
+    const bullet = /^(?:[-*•])\\s+(.+)$/.exec(line);
+    const numbered = /^\\d+[.)]\\s+(.+)$/.exec(line);
+    if (bullet || numbered) {
+      const nextType = bullet ? "ul" : "ol";
+      if (listType && listType !== nextType) flush();
+      listType = nextType; list.push((bullet || numbered)![1]); return;
+    }
+    flush();
+    const heading = /^(#{1,3})\\s+(.+)$/.exec(line);
+    if (heading) blocks.push(<h3 className="message-heading" key={index}>{inlineFormat(heading[2])}</h3>);
+    else blocks.push(<p key={index}>{inlineFormat(line)}</p>);
+  });
+  flush();
+  return <div className="formatted-message">{blocks}</div>;
+}
+
 export default function Home() {
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -75,7 +114,7 @@ export default function Home() {
   const greeting = new Date().getHours() < 12 ? "Bom dia" : new Date().getHours() < 18 ? "Boa tarde" : "Boa noite";
 
   return (
-    <main className={`ultron-shell ${largeText ? "large-text" : ""}`}>
+    <main className={`ultron-shell ${largeText ? "large-text" : ""} ${busy ? "system-thinking" : ""} ${voiceOn ? "system-listening" : ""}`}>
       <header className="ultron-header">
         <div className="ultron-brand"><span>J A R V I S</span><small><i /> Standalone</small></div>
         <nav className="ultron-actions" aria-label="Controles do JARVIS">
@@ -84,6 +123,7 @@ export default function Home() {
           <button aria-label="Alternar voz das respostas" title={speakReplies ? "Desativar voz" : "Ativar voz"} onClick={() => setSpeakReplies(v => !v)}>{speakReplies ? <SlidersHorizontal /> : <VolumeX />}</button>
         </nav>
       </header>
+      <div className="system-ribbon"><span><i /> SISTEMA OPERACIONAL</span><span>J.A.R.V.I.S <b>07</b></span><span>SESSÃO LOCAL</span></div>
 
       <section className="ultron-stage">
         {messages.length === 0 ? (
@@ -126,7 +166,7 @@ export default function Home() {
           </button>
           <section className="ultron-chat" aria-live="polite">
             <div className="chat-title"><span className="mini-live" /> SESSÃO JARVIS <button onClick={newChat}>Nova conversa</button></div>
-            {messages.map((item, index) => <article className={`ultron-message ${item.role}`} key={index}><small>{item.role === "assistant" ? "JARVIS" : "VOCÊ"}</small><p>{item.content}</p></article>)}
+            {messages.map((item, index) => <article className={`ultron-message ${item.role}`} key={index}><small>{item.role === "assistant" ? "JARVIS // INTELIGÊNCIA" : "OPERADOR // ENTRADA"}</small><FormattedMessage content={item.content} /></article>)}
             {busy && <article className="ultron-message assistant"><small>JARVIS</small><p className="thinking">Processando<span>.</span><span>.</span><span>.</span></p></article>}
             <div ref={bottomRef} />
           </section>
@@ -135,8 +175,9 @@ export default function Home() {
       </section>
 
       {messages.length === 0 && <div className="ultron-shortcuts">
-        <button onClick={() => setMessage("O que você consegue fazer?")}><Camera /> <span>Conheça o JARVIS</span></button>
-        <button onClick={() => setMessage("Ajude-me a organizar minhas tarefas de hoje.")}><Scan /> <span>Organize meu dia</span></button>
+        <button onClick={() => setMessage("Apresente suas capacidades e como posso usar você.")}><Camera /> <span>Explorar sistemas</span></button>
+        <button onClick={() => setMessage("Ajude-me a planejar meu dia com prioridades claras.")}><Scan /> <span>Planejar missão</span></button>
+        <button onClick={() => setMessage("Explique um assunto difícil de forma simples e visual.")}><AudioLines /> <span>Análise inteligente</span></button>
       </div>}
 
       <div className="ultron-bottom">
@@ -146,7 +187,7 @@ export default function Home() {
           <input ref={inputRef} value={message} onChange={e => setMessage(e.target.value)} placeholder="Pergunte ao JARVIS" aria-label="Mensagem para o JARVIS" maxLength={4000} />
           {message.trim() ? <button type="submit" className="send-orb" aria-label="Enviar mensagem" disabled={busy}><Send /></button> : <button type="button" className={`send-orb mic-orb ${voiceOn ? "listening" : ""}`} aria-label="Falar com JARVIS" onClick={toggleVoice}><Mic /></button>}
         </form>
-        <div className="ultron-notice">{notice || (busy ? "JARVIS está processando…" : "Suas conversas ficam salvas neste dispositivo")}</div>
+        <div className="ultron-notice"><span className="notice-pulse" /> {notice || (busy ? "JARVIS está processando…" : "Canal criptográfico local · Conversas salvas neste dispositivo")}</div>
       </div>
     </main>
   );
