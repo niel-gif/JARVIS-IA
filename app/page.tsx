@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { Activity, AudioLines, Bot, ChevronDown, Command, Cpu, Menu, Mic, Plus, Send, Settings2, ShieldCheck, Sparkles, Volume2, VolumeX, Zap } from "lucide-react";
+import { Accessibility, AudioLines, Bot, Camera, MessageSquareText, Mic, Plus, Scan, Send, SlidersHorizontal, Volume2, VolumeX } from "lucide-react";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 type RecognitionResult = { transcript: string };
@@ -9,38 +9,26 @@ type RecognitionEvent = { results: ArrayLike<ArrayLike<RecognitionResult>> };
 type Recognition = { lang: string; continuous: boolean; interimResults: boolean; onresult: ((event: RecognitionEvent) => void) | null; onerror: (() => void) | null; onend: (() => void) | null; start: () => void; stop: () => void };
 type SpeechWindow = Window & { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
 
-const suggestions = [
-  { icon: Sparkles, title: "O que você pode fazer?", text: "Conheça as capacidades do JARVIS" },
-  { icon: Cpu, title: "Analisar uma ideia", text: "Transforme uma ideia em um plano" },
-  { icon: Command, title: "Ajudar em um projeto", text: "Organize tarefas e código" }
-];
-
 export default function Home() {
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [busy, setBusy] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [voiceOn, setVoiceOn] = useState(false);
   const [speakReplies, setSpeakReplies] = useState(true);
   const [notice, setNotice] = useState("");
+  const [largeText, setLargeText] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<Recognition | null>(null);
 
   useEffect(() => {
-    try { const saved = localStorage.getItem("jarvis-chat-v1"); if (saved) setMessages(JSON.parse(saved) as ChatMessage[]); }
-    catch { /* Ignore damaged local history. */ }
+    try { const saved = localStorage.getItem("jarvis-chat-v1"); if (saved) setMessages(JSON.parse(saved) as ChatMessage[]); } catch { /* Ignore damaged history. */ }
   }, []);
   useEffect(() => {
     try { localStorage.setItem("jarvis-chat-v1", JSON.stringify(messages.slice(-40))); } catch { /* Storage may be disabled. */ }
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, busy]);
   useEffect(() => () => { recognitionRef.current?.stop(); window.speechSynthesis?.cancel(); }, []);
-  useEffect(() => {
-    if (!menuOpen) return;
-    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setMenuOpen(false); };
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [menuOpen]);
 
   async function submitMessage(event?: FormEvent<HTMLFormElement>, override?: string) {
     event?.preventDefault();
@@ -68,10 +56,10 @@ export default function Home() {
     if (voiceOn) { recognitionRef.current?.stop(); setVoiceOn(false); return; }
     const w = window as SpeechWindow;
     const RecognitionConstructor = w.SpeechRecognition || w.webkitSpeechRecognition;
-    if (!RecognitionConstructor) { setNotice("Este navegador não oferece reconhecimento de voz. Você ainda pode digitar e ouvir as respostas."); return; }
+    if (!RecognitionConstructor) { setNotice("Este navegador não oferece reconhecimento de voz. Você ainda pode digitar."); return; }
     const recognition = new RecognitionConstructor();
     recognition.lang = "pt-BR"; recognition.continuous = false; recognition.interimResults = false;
-    recognition.onresult = event => { const transcript = event.results[0]?.[0]?.transcript?.trim(); if (transcript) { setMessage(transcript); void submitMessage(undefined, transcript); } };
+    recognition.onresult = event => { const transcript = event.results[0]?.[0]?.transcript?.trim(); if (transcript) void submitMessage(undefined, transcript); };
     recognition.onerror = () => { setNotice("Não consegui captar sua voz. Verifique a permissão do microfone."); setVoiceOn(false); };
     recognition.onend = () => setVoiceOn(false);
     recognitionRef.current = recognition;
@@ -80,40 +68,57 @@ export default function Home() {
   }
 
   function newChat() {
-    window.speechSynthesis?.cancel(); setMenuOpen(false); setMessages([]); setMessage(""); setNotice("");
+    window.speechSynthesis?.cancel(); setMessages([]); setMessage(""); setNotice("");
     localStorage.removeItem("jarvis-chat-v1");
   }
 
+  const greeting = new Date().getHours() < 12 ? "Bom dia" : new Date().getHours() < 18 ? "Boa tarde" : "Boa noite";
+
   return (
-    <main className="shell">
-      <aside id="jarvis-sidebar" className={`sidebar ${menuOpen ? "sidebar-open" : ""}`}>
-        <div className="brand"><div className="brand-mark"><Bot size={23} /></div><div><strong>JARVIS</strong><span>INTELLIGENCE SYSTEM</span></div></div>
-        <button className="new-chat" onClick={newChat}><Plus size={17} /> Nova conversa</button>
-        <div className="side-label">SISTEMA</div>
-        <div className="side-item active"><Activity size={17} /> Visão geral</div>
-        <div className="side-item"><AudioLines size={17} /> Assistente de voz <span className="soon">BETA</span></div>
-        <div className="side-item"><Sparkles size={17} /> Explorar recursos</div>
-        <div className="side-bottom">
-          <div className="status-card"><span className="status-dot" /><div><b>Interface carregada</b><small>Aguardando comandos</small></div></div>
-          <button className="side-item settings-item" onClick={() => setSpeakReplies(v => !v)}><Settings2 size={17} /> Voz nas respostas <span className="soon">{speakReplies ? "ON" : "OFF"}</span></button>
-          <div className="profile"><div className="profile-avatar">J</div><div><b>Operador</b><small>JARVIS IA</small></div><ChevronDown size={16} /></div>
-        </div>
-      </aside>
-      {menuOpen && <button className="sidebar-backdrop" aria-label="Fechar menu" onClick={() => setMenuOpen(false)} />}
-      <section className="main-panel">
-        <header className="topbar">
-          <button className="icon-button mobile-menu" aria-label={menuOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={menuOpen} aria-controls="jarvis-sidebar" onClick={() => setMenuOpen(!menuOpen)}><Menu size={20} /></button>
-          <div className="breadcrumb">JARVIS <span>/</span> <b>Centro de comando</b></div>
-          <div className="top-right"><span className="secure"><ShieldCheck size={15} /> CONEXÃO PROTEGIDA</span><button className="icon-button" aria-label="Alternar leitura em voz alta" onClick={() => setSpeakReplies(v => !v)}>{speakReplies ? <Volume2 size={19} /> : <VolumeX size={19} />}</button></div>
-        </header>
-        <div className="content">
-          <div className="welcome-row"><div><div className="eyebrow"><span className="live-dot" /> SISTEMA INICIALIZADO</div><h1>{new Date().getHours() < 12 ? "Bom dia" : new Date().getHours() < 18 ? "Boa tarde" : "Boa noite"}, <em>Operador.</em></h1><p>Seu centro de comando está pronto.</p></div><div className="date-chip"><Zap size={15} /> JARVIS CORE <span>·</span> V 0.2</div></div>
-          {messages.length === 0 ? <div className="hero-card"><div className="hero-grid" /><div className="hero-copy"><div className="hero-tag"><Sparkles size={14} /> INTELIGÊNCIA ARTIFICIAL</div><h2>Como posso ajudar<br />hoje?</h2><p>Um centro de comando. Várias possibilidades.<br className="desktop-break" /> Sua próxima ideia começa aqui.</p></div><div className="reactor" aria-label="Núcleo visual do JARVIS"><div className="reactor-ring ring-one" /><div className="reactor-ring ring-two" /><div className="reactor-ring ring-three" /><div className="reactor-core"><Bot size={34} /></div><span className="orbit orbit-a" /><span className="orbit orbit-b" /></div><div className="hero-footer"><span><span className="live-dot" /> NÚCLEO VISUAL ATIVO</span><span>PRONTO PARA COMANDOS <ShieldCheck size={13} /></span></div></div> : <section className="chat-panel" aria-live="polite"><div className="chat-heading"><div><span className="eyebrow">SESSÃO ATUAL</span><h2>Conversa com JARVIS</h2></div><button className="clear-chat" onClick={newChat}>Limpar conversa</button></div>{messages.map((item, index) => <div className={`message-row ${item.role}`} key={index}><div className="message-avatar">{item.role === "assistant" ? <Bot size={17} /> : "O"}</div><div className="message-body"><span>{item.role === "assistant" ? "JARVIS" : "VOCÊ"}</span><p>{item.content}</p></div></div>)}{busy && <div className="message-row assistant"><div className="message-avatar"><Bot size={17} /></div><div className="message-body"><span>JARVIS</span><p className="typing">Processando solicitação<span>.</span><span>.</span><span>.</span></p></div></div>}<div ref={bottomRef} /></section>}
-          {messages.length === 0 && <><div className="section-heading"><div><span className="eyebrow">PONTO DE PARTIDA</span><h3>O que vamos fazer?</h3></div><span className="muted">ESCOLHA UM CAMINHO</span></div><div className="suggestions">{suggestions.map(({ icon: Icon, title, text }) => <button className="suggestion" key={title} onClick={() => setMessage(title)}><span className="suggestion-icon"><Icon size={19} /></span><b>{title}</b><small>{text}</small><span className="suggestion-arrow">↗</span></button>)}</div></>}
-          <div className="composer-wrap"><form className="composer" onSubmit={submitMessage}><button type="button" className="attach" aria-label="Nova conversa" onClick={newChat}><Plus size={19} /></button><input value={message} onChange={e => setMessage(e.target.value)} placeholder="Escreva uma instrução para o JARVIS..." aria-label="Mensagem para o JARVIS" maxLength={4000} /><button type="button" className={`mic-button ${voiceOn ? "listening" : ""}`} aria-label="Falar com JARVIS" title="Falar com JARVIS" onClick={toggleVoice}><Mic size={19} /></button><button type="submit" className="send-button" aria-label="Enviar" disabled={busy || !message.trim()}><Send size={17} /></button></form><div className="composer-note">{notice || "Suas conversas ficam salvas localmente neste navegador."}</div></div>
-          <footer className="footer"><span>JARVIS IA <span>© 2026</span></span><span>FEITO PARA PENSAR ALÉM.</span></footer>
-        </div>
+    <main className={`ultron-shell ${largeText ? "large-text" : ""}`}>
+      <header className="ultron-header">
+        <div className="ultron-brand"><span>J A R V I S</span><small><i /> Standalone</small></div>
+        <nav className="ultron-actions" aria-label="Controles do JARVIS">
+          <button aria-label="Aumentar texto" title="Acessibilidade" onClick={() => setLargeText(v => !v)}><Accessibility /></button>
+          <button aria-label="Ir para conversa" title="Conversa" onClick={() => inputRef.current?.focus()}><MessageSquareText /></button>
+          <button aria-label="Alternar voz das respostas" title={speakReplies ? "Desativar voz" : "Ativar voz"} onClick={() => setSpeakReplies(v => !v)}>{speakReplies ? <SlidersHorizontal /> : <VolumeX />}</button>
+        </nav>
+      </header>
+
+      <section className="ultron-stage">
+        {messages.length === 0 ? (
+          <>
+            <button className="core-button" aria-label="Toque no núcleo para falar com JARVIS" onClick={toggleVoice}>
+              <span className="core-ticks" /><span className="core-web web-a" /><span className="core-web web-b" /><span className="core-web web-c" /><span className="core-web web-d" />
+              <span className="core-glow" /><span className="core-star" /><span className="core-particles" />
+            </button>
+            <div className="tap-hint">{voiceOn ? "Ouvindo seu comando…" : "Toque no núcleo para conversar"}</div>
+            <h1>{greeting}, operador.</h1>
+          </>
+        ) : (
+          <section className="ultron-chat" aria-live="polite">
+            <div className="chat-title"><span className="mini-live" /> SESSÃO JARVIS <button onClick={newChat}>Nova conversa</button></div>
+            {messages.map((item, index) => <article className={`ultron-message ${item.role}`} key={index}><small>{item.role === "assistant" ? "JARVIS" : "VOCÊ"}</small><p>{item.content}</p></article>)}
+            {busy && <article className="ultron-message assistant"><small>JARVIS</small><p className="thinking">Processando<span>.</span><span>.</span><span>.</span></p></article>}
+            <div ref={bottomRef} />
+          </section>
+        )}
       </section>
+
+      {messages.length === 0 && <div className="ultron-shortcuts">
+        <button onClick={() => setMessage("O que você consegue fazer?")}><Camera /> <span>Conheça o JARVIS</span></button>
+        <button onClick={() => setMessage("Ajude-me a organizar minhas tarefas de hoje.")}><Scan /> <span>Organize meu dia</span></button>
+      </div>}
+
+      <div className="ultron-bottom">
+        <form className="ultron-composer" onSubmit={submitMessage}>
+          <button type="button" className="composer-tool" aria-label="Nova conversa" title="Nova conversa" onClick={newChat}><Plus /></button>
+          <button type="button" className="composer-tool scan-tool" aria-label="Focar no campo de mensagem" title="Focar no campo" onClick={() => inputRef.current?.focus()}><Scan /></button>
+          <input ref={inputRef} value={message} onChange={e => setMessage(e.target.value)} placeholder="Pergunte ao JARVIS" aria-label="Mensagem para o JARVIS" maxLength={4000} />
+          {message.trim() ? <button type="submit" className="send-orb" aria-label="Enviar mensagem" disabled={busy}><Send /></button> : <button type="button" className={`send-orb mic-orb ${voiceOn ? "listening" : ""}`} aria-label="Falar com JARVIS" onClick={toggleVoice}><Mic /></button>}
+        </form>
+        <div className="ultron-notice">{notice || (busy ? "JARVIS está processando…" : "Suas conversas ficam salvas neste dispositivo")}</div>
+      </div>
     </main>
   );
 }
