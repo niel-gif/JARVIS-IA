@@ -186,6 +186,7 @@ jobs:
             private SpeechRecognizer recognizer;
             private boolean running = false;
             private long lastWakeAt = 0L;
+          private long retryDelayMs = 1200L;
 
             @Override public void onCreate() {
               super.onCreate();
@@ -209,7 +210,7 @@ jobs:
                 this, 2, stop, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
               );
               NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setSmallIcon(getApplicationInfo().icon)
+                .setSmallIcon(R.drawable.jarvis_notification_icon)
                 .setContentTitle("JARVIS · microfone ativo")
                 .setContentText(message)
                 .setOngoing(true)
@@ -248,15 +249,16 @@ jobs:
                 if (recognizer == null) {
                   recognizer = SpeechRecognizer.createSpeechRecognizer(this);
                   recognizer.setRecognitionListener(new RecognitionListener() {
-                    @Override public void onReadyForSpeech(Bundle params) {}
+                    @Override public void onReadyForSpeech(Bundle params) { retryDelayMs = 1200L; }
                     @Override public void onBeginningOfSpeech() {}
                     @Override public void onRmsChanged(float rmsdB) {}
                     @Override public void onBufferReceived(byte[] buffer) {}
                     @Override public void onEndOfSpeech() {}
-                    @Override public void onError(int error) { scheduleRestart(error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY ? 1200 : 700); }
+                    @Override public void onError(int error) { long delay = retryDelayMs; retryDelayMs = Math.min(retryDelayMs * 2, 15000L); updateStatus("Reconhecimento em pausa. Tentando novamente automaticamente."); scheduleRestart(delay); }
                     @Override public void onResults(Bundle results) {
                       inspectResults(results);
-                      scheduleRestart(450);
+                      retryDelayMs = 1200L;
+                      scheduleRestart(700);
                     }
                     @Override public void onPartialResults(Bundle results) { inspectResults(results); }
                     @Override public void onEvent(int eventType, Bundle params) {}
@@ -350,7 +352,12 @@ jobs:
           cat > android/app/src/main/res/values/jarvis_colors.xml <<'EOF'
           <resources><color name="jarvis_icon_background">#061426</color></resources>
           EOF
-          cat > android/app/src/main/res/drawable/jarvis_launcher_foreground.xml <<'EOF'
+          cat > android/app/src/main/res/drawable/jarvis_notification_icon.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+            <path android:fillColor="#FFFFFFFF" android:pathData="M7,4 L10,4 L12,8 L14,4 L17,4 L17,20 L14,20 L14,10 L12,13 L10,10 L10,20 L7,20 Z"/>
+          </vector>
+          EOF
+                    cat > android/app/src/main/res/drawable/jarvis_launcher_foreground.xml <<'EOF'
           <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
             <path android:fillColor="#00000000" android:strokeColor="#258CFF" android:strokeWidth="2.2" android:pathData="M54,13 A41,41 0,1 0,54 95 A41,41 0,1 0,54 13"/>
             <path android:fillColor="#00000000" android:strokeColor="#9DEAFF" android:strokeWidth="1.4" android:pathData="M54,5 C86,20 99,44 92,67 C84,91 59,101 34,88 C9,75 7,43 25,23 C33,14 43,9 54,5"/>
