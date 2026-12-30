@@ -186,7 +186,7 @@ jobs:
             private SpeechRecognizer recognizer;
             private boolean running = false;
             private long lastWakeAt = 0L;
-          private long retryDelayMs = 1200L;
+            private long retryDelayMs = 1200L;
 
             @Override public void onCreate() {
               super.onCreate();
