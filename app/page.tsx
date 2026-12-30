@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { Accessibility, AudioLines, Camera, MessageSquareText, Mic, Plus, Scan, Send, SlidersHorizontal, VolumeX, X } from "lucide-react";
+import { Accessibility, AudioLines, Camera, MessageSquareText, Mic, Plus, Scan, Send, SlidersHorizontal, Sparkles, VolumeX, X } from "lucide-react";
 import Orb3D from "../native/Orb3D";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
@@ -53,6 +53,7 @@ export default function Home() {
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [busy, setBusy] = useState(false);
+  const [missionMode, setMissionMode] = useState(false);
   const [voiceOn, setVoiceOn] = useState(false);
   const [speakReplies, setSpeakReplies] = useState(true);
   const [notice, setNotice] = useState("");
@@ -84,7 +85,7 @@ export default function Home() {
     setMessages(next); setMessage(""); setNotice(""); setBusy(true);
     try {
       const apiBase = (window as Window & { JARVIS_API_BASE?: string }).JARVIS_API_BASE || "";
-      const response = await fetch(`${apiBase}/api/chat`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: next }) });
+      const response = await fetch(`${apiBase}/api/chat`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: next, mode: missionMode ? "mission" : "chat" }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Não consegui responder agora.");
       const answer = String(data.message || "").trim();
@@ -129,10 +130,11 @@ export default function Home() {
           <button aria-label="Aumentar texto" title="Acessibilidade" onClick={() => setLargeText(v => !v)}><Accessibility /></button>
           <button aria-label="Ir para conversa" title="Conversa" onClick={() => inputRef.current?.focus()}><MessageSquareText /></button>
           <button aria-label="Personalizar JARVIS" title="Personalizar" onClick={() => setSettingsOpen(v => !v)}><SlidersHorizontal /></button>
+          <button className={`mission-switch ${missionMode ? "active" : ""}`} aria-label={missionMode ? "Desativar Modo Missão" : "Ativar Modo Missão"} aria-pressed={missionMode} title="Modo Missão" onClick={() => setMissionMode(v => !v)}><Sparkles /></button>
         </nav>
       </header>
       {settingsOpen && <section className="jarvis-settings" aria-label="Personalização"><div className="settings-head"><div><span>CONFIGURAÇÕES DO SISTEMA</span><strong>Personalizar JARVIS</strong></div><button onClick={() => setSettingsOpen(false)} aria-label="Fechar"><X /></button></div><div className="settings-group"><span className="settings-label">APARÊNCIA DO NÚCLEO</span><div className="settings-colors">{[["Azul","#258cff"],["Ciano","#31d7e8"],["Violeta","#9b7bff"],["Verde","#48d6a2"],["Âmbar","#ffad55"]].map(([name,value]) => <button key={value} className={accent===value?"selected":""} style={{"--swatch":value} as React.CSSProperties} onClick={() => setAccent(value)} aria-label={name} title={name}><span /></button>)}</div><div className="settings-range-head"><label htmlFor="orb-intensity">Intensidade dos efeitos</label><output>{Math.round(intensity*100)}%</output></div><input id="orb-intensity" className="settings-range" type="range" min="0.2" max="1" step="0.1" value={intensity} onChange={e => setIntensity(Number(e.target.value))} /></div><div className="settings-group"><span className="settings-label">EXPERIÊNCIA</span><label className="settings-toggle"><span><b>Animação 3D</b><small>Movimento do núcleo holográfico</small></span><input type="checkbox" checked={animations} onChange={e => setAnimations(e.target.checked)} /></label><label className="settings-toggle"><span><b>Texto ampliado</b><small>Facilita a leitura da conversa</small></span><input type="checkbox" checked={largeText} onChange={e => setLargeText(e.target.checked)} /></label><label className="settings-toggle"><span><b>Voz das respostas</b><small>Ler as respostas em voz alta</small></span><input type="checkbox" checked={speakReplies} onChange={e => setSpeakReplies(e.target.checked)} /></label></div><button className="settings-reset" onClick={() => {setAccent("#258cff");setAnimations(true);setIntensity(0.8);setLargeText(false);setSpeakReplies(true);}}>Restaurar padrão</button></section>}
-      <div className="system-ribbon"><span><i /> SISTEMA OPERACIONAL</span><span>J.A.R.V.I.S <b>07</b></span><span>SESSÃO LOCAL</span></div>
+      <div className="system-ribbon"><span><i /> SISTEMA OPERACIONAL</span><span>{missionMode ? "MODO MISSÃO" : "J.A.R.V.I.S"} <b>{missionMode ? "ON" : "07"}</b></span><span>SESSÃO LOCAL</span></div>
 
       <section className="ultron-stage command-deck">
         <div className="deck-heading"><div><small>INTERFACE DE COMANDO // 001</small><strong>NÚCLEO DE INTELIGÊNCIA</strong></div><span className="deck-coordinate">BR · ONLINE</span></div>
@@ -142,9 +144,9 @@ export default function Home() {
               <span className="core-ticks" />
               <Orb3D color={accent} intensity={intensity} animated={animations} />              <span className="core-glow" /><span className="core-star" /><span className="core-particles" />
             </button>
-            <div className="tap-hint">{voiceOn ? "Canal de voz ativo · ouvindo" : "Toque no reator para iniciar uma sessão"}</div>
+            <div className="tap-hint">{voiceOn ? "Canal de voz ativo · ouvindo" : missionMode ? "Modo Missão ativo · descreva seu objetivo" : "Toque no reator para iniciar uma sessão"}</div>
             <h1>{greeting}, operador.</h1>
-            <p className="deck-subtitle">Sua central de inteligência está pronta.</p>
+            <p className="deck-subtitle">{missionMode ? "Defina o objetivo. JARVIS organiza as etapas." : "Sua central de inteligência está pronta."}</p>
           </>
         ) : (
           <>
@@ -152,7 +154,7 @@ export default function Home() {
             <Orb3D color={accent} intensity={intensity} animated={animations} />
           </button>
           <section className="ultron-chat" aria-live="polite">
-            <div className="chat-title"><span className="mini-live" /> SESSÃO JARVIS <button onClick={newChat}>Nova conversa</button></div>
+            <div className="chat-title"><span className="mini-live" /> {missionMode ? "SESSÃO DE MISSÃO" : "SESSÃO JARVIS"} <button onClick={newChat}>Nova conversa</button></div>
             {messages.map((item, index) => <article className={`ultron-message ${item.role}`} key={index}><small>{item.role === "assistant" ? "JARVIS // INTELIGÊNCIA" : "OPERADOR // ENTRADA"}</small><FormattedMessage content={item.content} /></article>)}
             {busy && <article className="ultron-message assistant"><small>JARVIS</small><p className="thinking">Processando<span>.</span><span>.</span><span>.</span></p></article>}
             <div ref={bottomRef} />
@@ -176,7 +178,7 @@ export default function Home() {
         <form className="ultron-composer" onSubmit={submitMessage}>
           <button type="button" className="composer-tool" aria-label="Nova conversa" title="Nova conversa" onClick={newChat}><Plus /></button>
           <button type="button" className="composer-tool scan-tool" aria-label="Focar no campo de mensagem" title="Focar no campo" onClick={() => inputRef.current?.focus()}><Scan /></button>
-          <input ref={inputRef} value={message} onChange={e => setMessage(e.target.value)} placeholder="Pergunte ao JARVIS" aria-label="Mensagem para o JARVIS" maxLength={4000} />
+          <input ref={inputRef} value={message} onChange={e => setMessage(e.target.value)} placeholder={missionMode ? "Descreva o objetivo da missão…" : "Pergunte ao JARVIS"} aria-label="Mensagem para o JARVIS" maxLength={4000} />
           {message.trim() ? <button type="submit" className="send-orb" aria-label="Enviar mensagem" disabled={busy}><Send /></button> : <button type="button" className={`send-orb mic-orb ${voiceOn ? "listening" : ""}`} aria-label="Falar com JARVIS" onClick={toggleVoice}><Mic /></button>}
         </form>
         <div className="ultron-notice"><span className="notice-pulse" /> {notice || (busy ? "JARVIS está processando…" : "Canal criptográfico local · Conversas salvas neste dispositivo")}</div>
