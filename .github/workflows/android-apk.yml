@@ -68,8 +68,7 @@ jobs:
           sed -i 's#<string name="app_name">.*</string>#<string name="app_name">JARVIS IA</string>#' "$STRINGS"
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           sed -i '/<application/i\    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />' "$MANIFEST"
-          sed -i '/<application/i\    <queries><package android:name="com.whatsapp" /><package android:name="com.google.android.youtube" /><package android:name="com.android.chrome" /><package android:name="com.spotify.music" /><package android:name="com.instagram.android" /><package android:name="org.telegram.messenger" /><package android:name="com.google.android.apps.maps" /></queries>' "$MANIFEST"
-          sed -i '/<application/i\    <queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>' "$MANIFEST"
+          sed -i '/<application/i\    <queries><package android:name="com.whatsapp" /><package android:name="com.google.android.youtube" /><package android:name="com.android.chrome" /><package android:name="com.spotify.music" /><package android:name="com.instagram.android" /><package android:name="org.telegram.messenger" /><package android:name="com.google.android.apps.maps" /><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>' "$MANIFEST"
 
       - name: Apply JARVIS launcher icon
         shell: bash
