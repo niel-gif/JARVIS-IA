@@ -156,9 +156,23 @@ export default function Home() {
   async function toggleBackground() {
     if (!Capacitor.isNativePlatform()) { setNotice("A escuta da palavra JARVIS está disponível no APK Android."); return; }
     try {
-      if (backgroundOn) { await BackgroundAssistant.stop(); setBackgroundOn(false); setNotice("Escuta da palavra JARVIS desativada."); }
-      else { await BackgroundAssistant.start(); setBackgroundOn(true); setNotice("Escuta experimental ativa. O microfone fica indicado na notificação; diga JARVIS e toque no aviso para abrir."); }
-    } catch { setNotice("Não foi possível iniciar o serviço. Verifique as permissões e tente novamente."); }
+      if (backgroundOn) {
+        await BackgroundAssistant.stop();
+        setBackgroundOn(false);
+        setNotice("Escuta da palavra JARVIS desativada.");
+      } else {
+        const accepted = window.confirm(
+          "ATIVAR ESCUTA DO JARVIS?\\n\\nEnquanto estiver ativa, o Android manterá o microfone em uso para reconhecer a palavra “JARVIS”. O reconhecimento é fornecido pelo serviço de voz configurado no aparelho e pode processar áudio fora do aplicativo. Uma notificação persistente indicará a escuta. Você pode pará-la pelo próprio botão ou pela notificação.\\n\\nDeseja continuar?"
+        );
+        if (!accepted) return;
+        await BackgroundAssistant.start();
+        setBackgroundOn(true);
+        setNotice("Escuta ativa. O microfone está indicado na notificação; use “Parar escuta” para desligar.");
+      }
+    } catch {
+      setBackgroundOn(false);
+      setNotice("Não foi possível iniciar a escuta. Verifique as permissões do microfone e das notificações.");
+    }
   }
 
   async function toggleVoice() {
@@ -208,7 +222,7 @@ export default function Home() {
         <div className="ultron-brand"><span>J A R V I S</span><small><i /> Standalone</small></div>
         <nav className="ultron-actions" aria-label="Controles do JARVIS">
           <button aria-label="Aumentar texto" title="Acessibilidade" onClick={() => setLargeText(v => !v)}><Accessibility /></button>
-          <button aria-label={backgroundOn ? "Desativar escuta do JARVIS" : "Ativar escuta do JARVIS"} title={backgroundOn ? "Escuta da palavra JARVIS ativa" : "Ativar escuta da palavra JARVIS"} onClick={toggleBackground}><Accessibility /></button>
+          <button aria-label={backgroundOn ? "Desativar escuta do JARVIS" : "Ativar escuta do JARVIS"} title={backgroundOn ? "Escuta da palavra JARVIS ativa" : "Ativar escuta da palavra JARVIS"} onClick={toggleBackground}><Mic /></button>
           <button aria-label="Ir para conversa" title="Conversa" onClick={() => inputRef.current?.focus()}><MessageSquareText /></button>
           <button aria-label="Personalizar JARVIS" title="Personalizar" onClick={() => setSettingsOpen(v => !v)}><SlidersHorizontal /></button>
           <button className={`mission-switch ${missionMode ? "active" : ""}`} aria-label={missionMode ? "Desativar Modo Missão" : "Ativar Modo Missão"} aria-pressed={missionMode} title="Modo Missão" onClick={() => setMissionMode(v => !v)}><Sparkles /></button>
