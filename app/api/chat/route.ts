@@ -50,7 +50,7 @@ export async function POST(request: Request) {
   const length = Number(request.headers.get("content-length") || 0);
   if (length > 100_000) return json({ error: "A mensagem excede o limite permitido." }, { status: 413 });
 
-  let body: { messages?: unknown; mode?: AssistantMode };
+  let body: { messages?: unknown; mode?: AssistantMode; provider?: string; apiKey?: string; model?: string };
   try { body = await request.json(); } catch { return json({ error: "Pedido inválido." }, { status: 400 }); }
   if (body.mode !== undefined && body.mode !== "chat" && body.mode !== "mission") {
     return json({ error: "Modo de operação inválido." }, { status: 400 });
@@ -60,58 +60,45 @@ export async function POST(request: Request) {
 
   const mode = body.mode || "chat";
   const system = basePrompt + (mode === "mission" ? missionPrompt : "");
-  const model = process.env.JARVIS_MODEL || "openai/gpt-oss-20b";
-  const groqKey = process.env.GROQ_API_KEY;
-  const gatewayToken = process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN;
-
+  const provider = typeof body.provider === "string" ? body.provider : "groq";
+  const suppliedKey = typeof body.apiKey === "string" ? body.apiKey.trim() : "";
+  const requestedModel = typeof body.model === "string" ? body.model.trim().slice(0, 120) : "";
+  const groqKey = suppliedKey || process.env.GROQ_API_KEY || "";
+  const gatewayToken = process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN || "";
+  const providers: Record<string, { endpoint: string; token: string; model: string; name: string }> = {
+    groq: { endpoint: "https://api.groq.com/openai/v1/chat/completions", token: groqKey, model: requestedModel || process.env.JARVIS_MODEL || "openai/gpt-oss-20b", name: "Groq" },
+    openai: { endpoint: "https://api.openai.com/v1/chat/completions", token: suppliedKey, model: requestedModel || "gpt-4.1-mini", name: "OpenAI" },
+    gemini: { endpoint: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", token: suppliedKey, model: requestedModel || "gemini-2.5-flash", name: "Google Gemini" },
+    gateway: { endpoint: "https://ai-gateway.vercel.sh/v1/chat/completions", token: suppliedKey || gatewayToken, model: requestedModel || process.env.JARVIS_MODEL || "openai/gpt-oss-20b", name: "Vercel AI Gateway" },
+  };
+  const selected = providers[provider];
+  if (!selected) return json({ error: "Provedor de IA inválido." }, { status: 400 });
+  if (!selected.token) return json({ error: "Insira a API key desse provedor nas configurações do JARVIS." }, { status: 400 });
   try {
-    let endpoint: string;
-    let token: string;
-    let provider: string;
     const requestBody: Record<string, unknown> = {
-      model,
-      temperature: 0.7,
-      max_tokens: 1800,
+      model: selected.model, temperature: 0.7, max_tokens: 1800,
       messages: [{ role: "system", content: system }, ...messages],
     };
-
-    if (groqKey) {
-      endpoint = "https://api.groq.com/openai/v1/chat/completions";
-      token = groqKey;
-      provider = "Groq";
-      if (model === "openai/gpt-oss-20b" || model === "openai/gpt-oss-120b") {
-        requestBody.tools = [{ type: "browser_search" }, { type: "code_interpreter" }];
-      }
-    } else if (gatewayToken) {
-      endpoint = "https://ai-gateway.vercel.sh/v1/chat/completions";
-      token = gatewayToken;
-      provider = "Vercel AI Gateway";
-    } else {
-      return json({ error: "Nenhuma credencial de IA está configurada. Configure GROQ_API_KEY ou a autenticação do Vercel AI Gateway no servidor." }, { status: 503 });
+    if (provider === "groq" && (selected.model === "openai/gpt-oss-20b" || selected.model === "openai/gpt-oss-120b")) {
+      requestBody.tools = [{ type: "browser_search" }, { type: "code_interpreter" }];
     }
-
-    const response = await fetch(endpoint, {
+    const response = await fetch(selected.endpoint, {
       method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify(requestBody),
-      signal: AbortSignal.timeout(90_000),
+      headers: { Authorization: `Bearer ${selected.token}`, "Content-Type": "application/json" },
+      body: JSON.stringify(requestBody), signal: AbortSignal.timeout(90_000),
     });
     const data = await response.json().catch(() => null);
     if (!response.ok) {
-      console.error(`${provider} error:`, response.status, data?.error?.message || "unknown");
-      return json({
-        error: response.status === 429
-          ? "O serviço de IA atingiu o limite temporário. Aguarde um pouco e tente novamente."
-          : "O serviço de IA não respondeu corretamente. Verifique o modelo e as credenciais configuradas.",
-      }, { status: response.status === 429 ? 429 : 502 });
+      console.error(`${selected.name} error:`, response.status, data?.error?.message || "unknown");
+      return json({ error: response.status === 429
+        ? `${selected.name} atingiu o limite de uso. Tente outro provedor ou aguarde a renovação da cota.`
+        : `${selected.name} recusou a solicitação. Confira a API key e o modelo selecionado.` }, { status: response.status === 429 ? 429 : 502 });
     }
     const answer = data?.choices?.[0]?.message?.content;
-    if (typeof answer !== "string" || !answer.trim()) {
-      return json({ error: "O serviço de IA retornou uma resposta vazia." }, { status: 502 });
-    }
-    return json({ message: answer.trim(), provider }, { headers: { "Cache-Control": "no-store" } });
+    if (typeof answer !== "string" || !answer.trim()) return json({ error: "O serviço de IA retornou uma resposta vazia." }, { status: 502 });
+    return json({ message: answer.trim(), provider: selected.name }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    console.error("JARVIS request failed:", error);
+    console.error("JARVIS request failed:", error instanceof Error ? error.name : "unknown");
     return json({ error: "Falha de conexão com o serviço de IA. Tente novamente." }, { status: 502 });
   }
 }
