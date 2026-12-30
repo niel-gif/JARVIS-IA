@@ -5,6 +5,7 @@ import { Capacitor } from "@capacitor/core";
 import { AppLauncher } from "@capacitor/app-launcher";
 import { Haptics, ImpactStyle } from "@capacitor/haptics";
 import { SpeechRecognition } from "@capacitor-community/speech-recognition";
+import { TextToSpeech } from "@capacitor-community/text-to-speech";
 import { Accessibility, AudioLines, Camera, MessageSquareText, Mic, Plus, Scan, Send, SlidersHorizontal, Sparkles, VolumeX, X } from "lucide-react";
 import Orb3D from "../native/Orb3D";
 
@@ -112,7 +113,10 @@ export default function Home() {
       if (!answer) throw new Error("A resposta veio vazia. Tente novamente.");
       setMessages(current => [...current, { role: "assistant" as const, content: answer }].slice(-40));
       if (Capacitor.isNativePlatform()) void Haptics.impact({ style: ImpactStyle.Light }).catch(() => undefined);
-      if (speakReplies && "speechSynthesis" in window) {
+      if (speakReplies && Capacitor.isNativePlatform()) {
+        try { await TextToSpeech.stop(); await TextToSpeech.speak({ text: answer, lang: "pt-BR", rate: 1, pitch: 1, volume: 1, queueStrategy: 0 }); }
+        catch { setNotice("Resposta recebida. A voz do Android não está disponível neste aparelho."); }
+      } else if (speakReplies && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(answer); utterance.lang = "pt-BR"; utterance.rate = 1;
         window.speechSynthesis.speak(utterance);
@@ -154,7 +158,7 @@ export default function Home() {
   }
 
   function newChat() {
-    window.speechSynthesis?.cancel(); setMessages([]); setMessage(""); setNotice("");
+    window.speechSynthesis?.cancel(); if (Capacitor.isNativePlatform()) void TextToSpeech.stop().catch(() => undefined); setMessages([]); setMessage(""); setNotice("");
     localStorage.removeItem("jarvis-chat-v1");
   }
 
