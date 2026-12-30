@@ -19,14 +19,14 @@ button{color:inherit;touch-action:manipulation}
 .core-button{position:relative;width:min(82vw,390px);height:min(82vw,390px);max-height:43vh;max-width:43vh;min-width:260px;min-height:260px;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;cursor:pointer;isolation:isolate;filter:drop-shadow(0 0 32px rgba(35,130,255,.12));-webkit-tap-highlight-color:transparent}
 .core-ticks{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(35,130,255,0) 0deg 2.7deg,rgba(65,155,255,.48) 2.9deg 3.25deg,transparent 3.5deg 5deg);mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px) 100%);opacity:.72;animation:tick-spin 75s linear infinite}
 .core-mesh{position:absolute;inset:7%;width:86%;height:86%;overflow:visible;filter:drop-shadow(0 0 5px rgba(52,153,255,.65));animation:mesh-float 23s ease-in-out infinite alternate;transform-origin:50% 50%}
-.mesh-lines,.mesh-fine{fill:none;stroke:#4ba8ff;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
-.mesh-lines path:nth-child(3n){stroke:#8acaff;stroke-width:1.45;opacity:.7}
-.mesh-lines path:nth-child(3n + 1){stroke:#287fe0;opacity:.82}
-.mesh-fine{stroke:#75bdff;stroke-width:.75;opacity:.42}
+.mesh-lines,.mesh-fine{fill:none;stroke:#4ba8ff;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;opacity:.7;stroke-dasharray:9 5;animation:energy-travel 9s linear infinite}
+.mesh-lines path:nth-child(3n){stroke:#8acaff;stroke-width:1.45;opacity:.7;animation:line-flicker 3.8s ease-in-out infinite alternate}
+.mesh-lines path:nth-child(3n + 1){stroke:#287fe0;opacity:.82;animation-duration:12s}
+.mesh-fine{stroke:#75bdff;stroke-width:.75;opacity:.42;stroke-dasharray:3 8;animation-duration:15s;animation-direction:reverse}
 .mesh-nodes{fill:#d9efff;filter:drop-shadow(0 0 4px #51aaff);opacity:.78}
-.mesh-nodes circle:nth-child(odd){animation:node-pulse 2.8s ease-in-out infinite alternate}
+.mesh-nodes circle:nth-child(odd){animation:node-pulse 2.8s ease-in-out infinite alternate}.mesh-nodes circle:nth-child(even){animation:node-pulse 3.6s ease-in-out infinite alternate-reverse}
 .core-glow{position:absolute;width:43%;height:43%;border-radius:50%;background:radial-gradient(circle,rgba(55,155,255,.48),rgba(20,85,190,.16) 39%,transparent 72%);filter:blur(13px);animation:core-pulse 3.2s ease-in-out infinite}
-.core-star{position:absolute;width:17px;height:17px;border-radius:50%;background:#fff7e9;box-shadow:0 0 9px 5px #a8d8ff,0 0 27px 14px #298fff,0 0 70px 28px #0759d6;z-index:2}
+.core-star{position:absolute;width:17px;height:17px;border-radius:50%;background:#fff7e9;animation:star-pulse 2.4s ease-in-out infinite;box-shadow:0 0 9px 5px #a8d8ff,0 0 27px 14px #298fff,0 0 70px 28px #0759d6;z-index:2}
 .core-star:before,.core-star:after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(90deg,transparent,#fff5e9,transparent);width:76px;height:1px}
 .core-star:after{transform:translate(-50%,-50%) rotate(90deg);width:65px}
 .core-particles{position:absolute;inset:23%;border-radius:50%;background-image:radial-gradient(#ffe3d6 1px,transparent 1.7px),radial-gradient(#65b8ff 1px,transparent 1.6px);background-size:43px 39px,61px 57px;background-position:0 0,18px 22px;opacity:.75;animation:particles 18s linear infinite}
@@ -60,7 +60,10 @@ button{color:inherit;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:2px solid #69b2ff;outline-offset:4px}
 @keyframes tick-spin{to{transform:rotate(360deg)}}
 @keyframes mesh-float{0%{transform:rotate(-7deg) scale(.94,.98)}50%{transform:rotate(4deg) scale(1.02,.95)}100%{transform:rotate(9deg) scale(.97,1.03)}}
-@keyframes node-pulse{from{opacity:.25}to{opacity:1}}
+@keyframes node-pulse{from{opacity:.25;transform:scale(.7)}to{opacity:1;transform:scale(1.35)}}
+@keyframes energy-travel{to{stroke-dashoffset:-180}}
+@keyframes line-flicker{0%,100%{opacity:.32}50%{opacity:.95}}
+@keyframes star-pulse{0%,100%{transform:scale(.82);filter:brightness(.9)}50%{transform:scale(1.28);filter:brightness(1.5)}}
 
 @keyframes core-pulse{0%,100%{opacity:.65;transform:scale(.88)}50%{opacity:1;transform:scale(1.12)}}
 @keyframes particles{to{transform:rotate(360deg)}}
