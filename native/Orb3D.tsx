@@ -93,13 +93,13 @@ export default function Orb3D({ color = "#258cff", intensity = 0.9, animated = t
     root.add(shell);
 
     // Fine particles suspended around the plasma core.
-    const particleCount = 1900;
+    const particleCount = 620;
     const particlePositions = new Float32Array(particleCount * 3);
     const particleSeeds = new Float32Array(particleCount * 4);
     for (let i = 0; i < particleCount; i++) {
       const a = Math.random() * Math.PI * 2;
       const z = Math.random() * 2 - 1;
-      const r = 1.25 + Math.random() * 0.55;
+      const r = 1.30 + Math.random() * 0.30;
       const planar = Math.sqrt(1 - z*z);
       particlePositions.set([Math.cos(a)*planar*r, z*r, Math.sin(a)*planar*r], i*3);
       particleSeeds.set([a, z, r, Math.random()*Math.PI*2], i*4);
@@ -108,33 +108,33 @@ export default function Orb3D({ color = "#258cff", intensity = 0.9, animated = t
     particleGeometry.setAttribute("position", new THREE.BufferAttribute(particlePositions,3));
     const particles = new THREE.Points(particleGeometry, new THREE.PointsMaterial({
       color: blue.clone().lerp(new THREE.Color("#d9f5ff"),0.45),
-      size: 0.018, transparent: true, opacity: 0.82*intensity,
+      size: 0.012, transparent: true, opacity: 0.52*intensity,
       blending: THREE.AdditiveBlending, depthWrite: false
     }));
     root.add(particles);
 
     // Multiple tilted holographic rings and segmented arcs.
     const rings: THREE.Mesh[] = [];
-    const ringCount = variant === "atom" ? 7 : variant === "holo" ? 3 : variant === "crystal" ? 4 : 5;
+    const ringCount = variant === "atom" ? 4 : variant === "holo" ? 2 : 3;
     for (let i=0;i<ringCount;i++) {
       const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(1.62 + i*0.105, i===0?0.012:0.004, 8, 240),
-        new THREE.MeshBasicMaterial({ color: i===0?"#9edfff":blue, transparent:true, opacity:(i===0?0.68:0.28-i*0.025)*intensity, blending:THREE.AdditiveBlending })
+        new THREE.TorusGeometry(1.48 + i*0.13, i===0?0.009:0.003, 6, 160),
+        new THREE.MeshBasicMaterial({ color: i===0?"#9edfff":blue, transparent:true, opacity:(i===0?0.42:0.15-i*0.02)*intensity, blending:THREE.AdditiveBlending })
       );
       ring.rotation.set(0.5+i*0.43,0.2+i*0.61,i*0.37);
       root.add(ring); rings.push(ring);
     }
     const arcs: THREE.Line[] = [];
-    const arcCount = variant === "holo" ? 14 : variant === "pulse" ? 5 : 8;
+    const arcCount = variant === "holo" ? 6 : variant === "pulse" ? 3 : 4;
     for (let i=0;i<arcCount;i++) {
       const pts: THREE.Vector3[]=[];
       const start=i*Math.PI/4;
       for(let j=0;j<=48;j++) {
         const a=start+(j/48)*Math.PI*(0.24+(i%3)*0.06);
-        pts.push(new THREE.Vector3(Math.cos(a)*2.0,Math.sin(a)*2.0,0));
+        pts.push(new THREE.Vector3(Math.cos(a)*1.78,Math.sin(a)*1.78,0));
       }
       const geo=new THREE.BufferGeometry().setFromPoints(pts);
-      const arc=new THREE.Line(geo,new THREE.LineBasicMaterial({color:blue,transparent:true,opacity:0.38*intensity,blending:THREE.AdditiveBlending}));
+      const arc=new THREE.Line(geo,new THREE.LineBasicMaterial({color:blue,transparent:true,opacity:0.20*intensity,blending:THREE.AdditiveBlending}));
       arc.rotation.set(i*0.29,i*0.41,i*0.17);
       root.add(arc); arcs.push(arc);
     }
@@ -160,8 +160,8 @@ export default function Orb3D({ color = "#258cff", intensity = 0.9, animated = t
         shell.rotation.y=-t*0.22;
         shell.rotation.z=t*0.09;
         heart.scale.setScalar(1+Math.sin(t*2.2)*0.018);
-        rings.forEach((r,i)=>{r.rotation.z += 0.0005*(i+1)*(i%2?-1:1);});
-        arcs.forEach((a,i)=>{a.rotation.z += 0.0008*(i%2?-1:1);});
+        rings.forEach((r,i)=>{r.rotation.z += 0.00022*(i+1)*(i%2?-1:1);});
+        arcs.forEach((a,i)=>{a.rotation.z += 0.00035*(i%2?-1:1);});
         particles.rotation.y=-t*0.08;
         center.scale.setScalar(1+Math.sin(t*3.3)*0.22);
       }
