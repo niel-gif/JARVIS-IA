@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - "capacitor.config.json"
+      - "www/**"
       - ".github/workflows/android-apk.yml"
 
 permissions:
@@ -21,6 +22,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -32,7 +34,7 @@ jobs:
         uses: android-actions/setup-android@v3
 
       - name: Install web dependencies
-        run: npm install
+        run: npm ci
 
       - name: Install Capacitor
         run: npm install --no-save @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7
