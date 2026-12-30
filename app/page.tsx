@@ -125,7 +125,8 @@ export default function Home() {
       </header>
       <div className="system-ribbon"><span><i /> SISTEMA OPERACIONAL</span><span>J.A.R.V.I.S <b>07</b></span><span>SESSÃO LOCAL</span></div>
 
-      <section className="ultron-stage">
+      <section className="ultron-stage command-deck">
+        <div className="deck-heading"><div><small>INTERFACE DE COMANDO // 001</small><strong>NÚCLEO DE INTELIGÊNCIA</strong></div><span className="deck-coordinate">BR · ONLINE</span></div>
         {messages.length === 0 ? (
           <>
             <button className="core-button" aria-label="Toque no núcleo para falar com JARVIS" onClick={toggleVoice}>
@@ -156,8 +157,9 @@ export default function Home() {
               </svg>
               <span className="core-glow" /><span className="core-star" /><span className="core-particles" />
             </button>
-            <div className="tap-hint">{voiceOn ? "Ouvindo seu comando…" : "Toque no núcleo para conversar"}</div>
+            <div className="tap-hint">{voiceOn ? "Canal de voz ativo · ouvindo" : "Toque no reator para iniciar uma sessão"}</div>
             <h1>{greeting}, operador.</h1>
+            <p className="deck-subtitle">Sua central de inteligência está pronta.</p>
           </>
         ) : (
           <>
@@ -172,6 +174,11 @@ export default function Home() {
           </section>
           </>
         )}
+        <div className="deck-status">
+          <div className={voiceOn ? "deck-status-item active" : "deck-status-item"}><i /> <span>CANAL DE VOZ</span><b>{voiceOn ? "OUVINDO" : "EM ESPERA"}</b></div>
+          <div className={busy ? "deck-status-item active" : "deck-status-item"}><i /> <span>PROCESSAMENTO</span><b>{busy ? "ATIVO" : "DISPONÍVEL"}</b></div>
+          <div className="deck-status-item"><i /> <span>HISTÓRICO</span><b>LOCAL</b></div>
+        </div>
       </section>
 
       {messages.length === 0 && <div className="ultron-shortcuts">
