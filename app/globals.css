@@ -18,11 +18,13 @@ button{color:inherit;touch-action:manipulation}
 .ultron-stage{flex:1;min-height:380px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 0 16px}
 .core-button{position:relative;width:min(82vw,390px);height:min(82vw,390px);max-height:43vh;max-width:43vh;min-width:260px;min-height:260px;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;cursor:pointer;isolation:isolate;filter:drop-shadow(0 0 32px rgba(35,130,255,.12));-webkit-tap-highlight-color:transparent}
 .core-ticks{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(35,130,255,0) 0deg 2.7deg,rgba(65,155,255,.48) 2.9deg 3.25deg,transparent 3.5deg 5deg);mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px) 100%);opacity:.72;animation:tick-spin 75s linear infinite}
-.core-web{position:absolute;inset:13%;border-radius:46% 54% 58% 42%/53% 42% 58% 47%;border:1px solid rgba(85,175,255,.58);background:repeating-conic-gradient(from 12deg,transparent 0deg 7deg,rgba(55,145,255,.46) 7.3deg 7.7deg,transparent 8deg 13deg),repeating-radial-gradient(ellipse at 48% 53%,transparent 0 10px,rgba(65,165,255,.48) 10.5px 11px,transparent 11.5px 21px);mix-blend-mode:screen;filter:drop-shadow(0 0 8px rgba(35,130,255,.72));animation:web-drift 17s ease-in-out infinite alternate}
-.web-a{transform:rotate(17deg) scaleX(.88);clip-path:polygon(8% 0,100% 9%,94% 100%,0 88%);opacity:.83}
-.web-b{inset:8%;transform:rotate(79deg) scale(.8,.95);border-color:rgba(75,165,255,.5);animation-duration:21s;animation-direction:alternate-reverse;opacity:.72}
-.web-c{inset:18% 4%;transform:rotate(133deg) scale(.92,.76);border-color:rgba(110,190,255,.58);animation-duration:13s;opacity:.8}
-.web-d{inset:6% 17%;transform:rotate(218deg) scale(.72,1.04);border-color:rgba(55,145,255,.56);animation-duration:19s;animation-direction:alternate-reverse;opacity:.65}
+.core-mesh{position:absolute;inset:7%;width:86%;height:86%;overflow:visible;filter:drop-shadow(0 0 5px rgba(52,153,255,.65));animation:mesh-float 23s ease-in-out infinite alternate;transform-origin:50% 50%}
+.mesh-lines,.mesh-fine{fill:none;stroke:#4ba8ff;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+.mesh-lines path:nth-child(3n){stroke:#8acaff;stroke-width:1.45;opacity:.7}
+.mesh-lines path:nth-child(3n + 1){stroke:#287fe0;opacity:.82}
+.mesh-fine{stroke:#75bdff;stroke-width:.75;opacity:.42}
+.mesh-nodes{fill:#d9efff;filter:drop-shadow(0 0 4px #51aaff);opacity:.78}
+.mesh-nodes circle:nth-child(odd){animation:node-pulse 2.8s ease-in-out infinite alternate}
 .core-glow{position:absolute;width:43%;height:43%;border-radius:50%;background:radial-gradient(circle,rgba(55,155,255,.48),rgba(20,85,190,.16) 39%,transparent 72%);filter:blur(13px);animation:core-pulse 3.2s ease-in-out infinite}
 .core-star{position:absolute;width:17px;height:17px;border-radius:50%;background:#fff7e9;box-shadow:0 0 9px 5px #a8d8ff,0 0 27px 14px #298fff,0 0 70px 28px #0759d6;z-index:2}
 .core-star:before,.core-star:after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(90deg,transparent,#fff5e9,transparent);width:76px;height:1px}
@@ -57,7 +59,9 @@ button{color:inherit;touch-action:manipulation}
 .large-text .tap-hint,.large-text .ultron-shortcuts button,.large-text .ultron-composer input{font-size:19px}
 button:focus-visible,input:focus-visible{outline:2px solid #69b2ff;outline-offset:4px}
 @keyframes tick-spin{to{transform:rotate(360deg)}}
-@keyframes web-drift{0%{transform:rotate(0deg) scale(.9,.98)}50%{border-radius:58% 42% 43% 57%/41% 57% 43% 59%}100%{transform:rotate(24deg) scale(1.02,.9)}}
+@keyframes mesh-float{0%{transform:rotate(-7deg) scale(.94,.98)}50%{transform:rotate(4deg) scale(1.02,.95)}100%{transform:rotate(9deg) scale(.97,1.03)}}
+@keyframes node-pulse{from{opacity:.25}to{opacity:1}}
+
 @keyframes core-pulse{0%,100%{opacity:.65;transform:scale(.88)}50%{opacity:1;transform:scale(1.12)}}
 @keyframes particles{to{transform:rotate(360deg)}}
 @keyframes mic-glow{50%{box-shadow:0 0 0 9px rgba(50,145,255,.24),0 0 30px rgba(50,145,255,.45)}}
