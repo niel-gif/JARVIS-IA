@@ -1,0 +1,10 @@
+{
+  "appId": "com.guts.jarvis",
+  "appName": "JARVIS IA",
+  "webDir": "www",
+  "server": {
+    "url": "https://jarvis-ia-guts-cd80.vercel.app",
+    "cleartext": false,
+    "androidScheme": "https"
+  }
+}
