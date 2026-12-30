@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Capacitor, registerPlugin } from "@capacitor/core";
+import { App } from "@capacitor/app";
 
 type BackgroundAssistantPlugin = { start(): Promise<void>; stop(): Promise<void>; };
 const BackgroundAssistant = registerPlugin<BackgroundAssistantPlugin>("BackgroundAssistant");
@@ -76,6 +77,28 @@ export default function Home() {
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<Recognition | null>(null);
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    let lastWakeAt = 0;
+    let disposed = false;
+    const activateFromWake = () => {
+      const now = Date.now();
+      if (now - lastWakeAt < 2000) return;
+      lastWakeAt = now;
+      window.setTimeout(() => { if (!disposed) void toggleVoice(); }, 650);
+    };
+    const listener = App.addListener("appUrlOpen", ({ url }) => {
+      if (url.startsWith("jarvis://wake")) activateFromWake();
+    });
+    void App.getLaunchUrl().then(launch => {
+      if (launch?.url?.startsWith("jarvis://wake")) activateFromWake();
+    }).catch(() => undefined);
+    return () => {
+      disposed = true;
+      void listener.then(handle => handle.remove());
+    };
+  }, []);
 
   useEffect(() => {
     try { const saved = localStorage.getItem("jarvis-chat-v1"); if (saved) setMessages(JSON.parse(saved) as ChatMessage[]); } catch { /* Ignore damaged history. */ }
