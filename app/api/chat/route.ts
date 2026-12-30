@@ -63,3 +63,13 @@ export async function POST(request: Request) {
     return json({ error: "Falha de conexão com o serviço de IA. Tente novamente." }, { status: 502 });
   }
 }
+
+export async function GET() {
+  const configured = Boolean(process.env.GROQ_API_KEY?.trim());
+  return json({
+    status: configured ? "ready" : "needs_api_key",
+    provider: "Groq",
+    model: process.env.JARVIS_MODEL || "openai/gpt-oss-20b",
+    configured
+  }, { headers: { "Cache-Control": "no-store" } });
+}
