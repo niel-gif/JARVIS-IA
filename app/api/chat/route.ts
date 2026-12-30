@@ -1,6 +1,12 @@
 export const runtime = "nodejs";
 
 type Message = { role: "user" | "assistant"; content: string };
+
+const corsHeaders = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
+function json(data: unknown, init: ResponseInit = {}) {
+  return Response.json(data, { ...init, headers: { ...corsHeaders, ...(init.headers || {}) } });
+}
+export async function OPTIONS() { return new Response(null, { status: 204, headers: corsHeaders }); }
 const recentRequests = new Map<string, { count: number; resetAt: number }>();
 
 function allowed(request: Request) {
@@ -14,22 +20,22 @@ function allowed(request: Request) {
 }
 
 export async function POST(request: Request) {
-  if (!allowed(request)) return Response.json({ error: "Muitas mensagens em pouco tempo. Aguarde um minuto e tente novamente." }, { status: 429 });
+  if (!allowed(request)) return json({ error: "Muitas mensagens em pouco tempo. Aguarde um minuto e tente novamente." }, { status: 429 });
 
   const apiKey = process.env.GROQ_API_KEY;
   const model = process.env.JARVIS_MODEL || "openai/gpt-oss-20b";
-  if (!apiKey) return Response.json({ error: "O cérebro do JARVIS ainda não foi conectado. Configure GROQ_API_KEY na hospedagem." }, { status: 503 });
+  if (!apiKey) return json({ error: "O cérebro do JARVIS ainda não foi conectado. Configure GROQ_API_KEY na hospedagem." }, { status: 503 });
 
   let body: { messages?: Message[] };
-  try { body = await request.json(); } catch { return Response.json({ error: "Pedido inválido." }, { status: 400 }); }
-  if (!Array.isArray(body.messages) || body.messages.length === 0 || body.messages.length > 20) return Response.json({ error: "Envie uma conversa válida com até 20 mensagens." }, { status: 400 });
+  try { body = await request.json(); } catch { return json({ error: "Pedido inválido." }, { status: 400 }); }
+  if (!Array.isArray(body.messages) || body.messages.length === 0 || body.messages.length > 20) return json({ error: "Envie uma conversa válida com até 20 mensagens." }, { status: 400 });
   const messages = body.messages.map(item => {
     if (!item || !["user", "assistant"].includes(item.role) || typeof item.content !== "string") return null;
     const content = item.content.trim();
     if (!content || content.length > 4000) return null;
     return { role: item.role, content };
   });
-  if (messages.some(item => item === null) || messages[messages.length - 1]?.role !== "user") return Response.json({ error: "Formato de mensagem inválido." }, { status: 400 });
+  if (messages.some(item => item === null) || messages[messages.length - 1]?.role !== "user") return json({ error: "Formato de mensagem inválido." }, { status: 400 });
 
   try {
     const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
@@ -47,13 +53,13 @@ export async function POST(request: Request) {
     const data = await response.json().catch(() => null);
     if (!response.ok) {
       console.error("Groq API error:", response.status, data?.error?.message || "unknown");
-      return Response.json({ error: response.status === 429 ? "O JARVIS atingiu o limite temporário de mensagens. Aguarde um pouco e tente novamente." : "O serviço de IA não respondeu corretamente. Verifique a chave e o modelo configurados." }, { status: 502 });
+      return json({ error: response.status === 429 ? "O JARVIS atingiu o limite temporário de mensagens. Aguarde um pouco e tente novamente." : "O serviço de IA não respondeu corretamente. Verifique a chave e o modelo configurados." }, { status: 502 });
     }
     const answer = data?.choices?.[0]?.message?.content;
-    if (typeof answer !== "string" || !answer.trim()) return Response.json({ error: "O serviço de IA retornou uma resposta vazia." }, { status: 502 });
-    return Response.json({ message: answer.trim() }, { headers: { "Cache-Control": "no-store" } });
+    if (typeof answer !== "string" || !answer.trim()) return json({ error: "O serviço de IA retornou uma resposta vazia." }, { status: 502 });
+    return json({ message: answer.trim() }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("JARVIS request failed:", error);
-    return Response.json({ error: "Falha de conexão com o serviço de IA. Tente novamente." }, { status: 502 });
+    return json({ error: "Falha de conexão com o serviço de IA. Tente novamente." }, { status: 502 });
   }
 }
