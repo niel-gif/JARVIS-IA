@@ -50,7 +50,7 @@ jobs:
         run: npm install
 
       - name: Install Capacitor and native web bundler
-        run: npm install --no-save @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7 vite@6.4.1
+        run: npm install --no-save @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7 vite@6.4.1 @vitejs/plugin-react@4.7.0
 
       - name: Build bundled app interface
         run: npm run build:native
