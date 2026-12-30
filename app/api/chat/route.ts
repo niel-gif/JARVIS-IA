@@ -67,10 +67,10 @@ export async function POST(request: Request) {
 }
 
 export async function GET() {
-  const configured = Boolean(process.env.GROQ_API_KEY?.trim());
+  const configured = Boolean(process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN);
   return json({
-    status: configured ? "ready" : "needs_api_key",
-    provider: "Groq",
+    status: configured ? "ready" : "needs_auth",
+    provider: "Vercel AI Gateway",
     model: process.env.JARVIS_MODEL || "openai/gpt-oss-20b",
     configured
   }, { headers: { "Cache-Control": "no-store" } });
