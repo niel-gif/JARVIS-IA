@@ -1,13 +1,13 @@
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&display=swap');
 
-:root{color-scheme:dark;--bg:#070303;--red:#ff342e;--red-soft:#b52b28;--white:#f7eeee;--muted:#a28f8e}
+:root{color-scheme:dark;--bg:#030711;--red:#258cff;--red-soft:#1457a6;--white:#f7eeee;--muted:#a28f8e}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--white);font-family:Manrope,Arial,sans-serif}
 body{min-height:100dvh}
 button,input{font:inherit}
 button{color:inherit;touch-action:manipulation}
-.ultron-shell{position:relative;isolation:isolate;min-height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 50% 86%,rgba(117,22,15,.22),transparent 31%),#070303;display:flex;flex-direction:column;padding:calc(22px + env(safe-area-inset-top)) clamp(18px,5vw,42px) calc(14px + env(safe-area-inset-bottom))}
-.ultron-shell:before{content:"";position:absolute;z-index:-1;inset:auto -15% -25% -15%;height:42%;background:radial-gradient(ellipse,rgba(144,26,18,.2),transparent 67%);filter:blur(24px);pointer-events:none}
+.ultron-shell{position:relative;isolation:isolate;min-height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 50% 86%,rgba(12,55,110,.24),transparent 31%),#030711;display:flex;flex-direction:column;padding:calc(22px + env(safe-area-inset-top)) clamp(18px,5vw,42px) calc(14px + env(safe-area-inset-bottom))}
+.ultron-shell:before{content:"";position:absolute;z-index:-1;inset:auto -15% -25% -15%;height:42%;background:radial-gradient(ellipse,rgba(8,67,145,.24),transparent 67%);filter:blur(24px);pointer-events:none}
 .ultron-header{height:66px;display:flex;align-items:flex-start;justify-content:space-between;flex-shrink:0}
 .ultron-brand>span{display:block;font-size:20px;letter-spacing:5px;font-weight:500;line-height:1.25}
 .ultron-brand small{display:flex;align-items:center;gap:9px;color:#b7a8a7;font-size:14px;margin-top:8px}
@@ -16,51 +16,51 @@ button{color:inherit;touch-action:manipulation}
 .ultron-actions button,.composer-tool{display:grid;place-items:center;background:transparent;border:0;color:#f1e9e8;padding:5px;cursor:pointer}
 .ultron-actions svg{width:27px;height:27px;stroke-width:2}
 .ultron-stage{flex:1;min-height:380px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 0 16px}
-.core-button{position:relative;width:min(82vw,390px);height:min(82vw,390px);max-height:43vh;max-width:43vh;min-width:260px;min-height:260px;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;cursor:pointer;isolation:isolate;filter:drop-shadow(0 0 32px rgba(255,34,27,.08));-webkit-tap-highlight-color:transparent}
-.core-ticks{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,59,53,.0) 0deg 2.7deg,rgba(255,59,53,.43) 2.9deg 3.25deg,transparent 3.5deg 5deg);mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px) 100%);opacity:.72;animation:tick-spin 75s linear infinite}
-.core-web{position:absolute;inset:13%;border-radius:46% 54% 58% 42%/53% 42% 58% 47%;border:1px solid rgba(255,88,75,.5);background:repeating-conic-gradient(from 12deg,transparent 0deg 7deg,rgba(255,66,57,.38) 7.3deg 7.7deg,transparent 8deg 13deg),repeating-radial-gradient(ellipse at 48% 53%,transparent 0 10px,rgba(255,75,65,.4) 10.5px 11px,transparent 11.5px 21px);mix-blend-mode:screen;filter:drop-shadow(0 0 8px rgba(255,49,42,.6));animation:web-drift 17s ease-in-out infinite alternate}
+.core-button{position:relative;width:min(82vw,390px);height:min(82vw,390px);max-height:43vh;max-width:43vh;min-width:260px;min-height:260px;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;cursor:pointer;isolation:isolate;filter:drop-shadow(0 0 32px rgba(35,130,255,.12));-webkit-tap-highlight-color:transparent}
+.core-ticks{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(35,130,255,0) 0deg 2.7deg,rgba(65,155,255,.48) 2.9deg 3.25deg,transparent 3.5deg 5deg);mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px) 100%);opacity:.72;animation:tick-spin 75s linear infinite}
+.core-web{position:absolute;inset:13%;border-radius:46% 54% 58% 42%/53% 42% 58% 47%;border:1px solid rgba(85,175,255,.58);background:repeating-conic-gradient(from 12deg,transparent 0deg 7deg,rgba(55,145,255,.46) 7.3deg 7.7deg,transparent 8deg 13deg),repeating-radial-gradient(ellipse at 48% 53%,transparent 0 10px,rgba(65,165,255,.48) 10.5px 11px,transparent 11.5px 21px);mix-blend-mode:screen;filter:drop-shadow(0 0 8px rgba(35,130,255,.72));animation:web-drift 17s ease-in-out infinite alternate}
 .web-a{transform:rotate(17deg) scaleX(.88);clip-path:polygon(8% 0,100% 9%,94% 100%,0 88%);opacity:.83}
-.web-b{inset:8%;transform:rotate(79deg) scale(.8,.95);border-color:rgba(255,83,72,.42);animation-duration:21s;animation-direction:alternate-reverse;opacity:.72}
-.web-c{inset:18% 4%;transform:rotate(133deg) scale(.92,.76);border-color:rgba(255,111,92,.52);animation-duration:13s;opacity:.8}
-.web-d{inset:6% 17%;transform:rotate(218deg) scale(.72,1.04);border-color:rgba(255,55,49,.5);animation-duration:19s;animation-direction:alternate-reverse;opacity:.65}
-.core-glow{position:absolute;width:43%;height:43%;border-radius:50%;background:radial-gradient(circle,rgba(255,69,55,.42),rgba(255,31,25,.11) 39%,transparent 72%);filter:blur(13px);animation:core-pulse 3.2s ease-in-out infinite}
-.core-star{position:absolute;width:17px;height:17px;border-radius:50%;background:#fff7e9;box-shadow:0 0 9px 5px #ffb2a2,0 0 27px 14px #ff4236,0 0 70px 28px #e71f1b;z-index:2}
+.web-b{inset:8%;transform:rotate(79deg) scale(.8,.95);border-color:rgba(75,165,255,.5);animation-duration:21s;animation-direction:alternate-reverse;opacity:.72}
+.web-c{inset:18% 4%;transform:rotate(133deg) scale(.92,.76);border-color:rgba(110,190,255,.58);animation-duration:13s;opacity:.8}
+.web-d{inset:6% 17%;transform:rotate(218deg) scale(.72,1.04);border-color:rgba(55,145,255,.56);animation-duration:19s;animation-direction:alternate-reverse;opacity:.65}
+.core-glow{position:absolute;width:43%;height:43%;border-radius:50%;background:radial-gradient(circle,rgba(55,155,255,.48),rgba(20,85,190,.16) 39%,transparent 72%);filter:blur(13px);animation:core-pulse 3.2s ease-in-out infinite}
+.core-star{position:absolute;width:17px;height:17px;border-radius:50%;background:#fff7e9;box-shadow:0 0 9px 5px #a8d8ff,0 0 27px 14px #298fff,0 0 70px 28px #0759d6;z-index:2}
 .core-star:before,.core-star:after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(90deg,transparent,#fff5e9,transparent);width:76px;height:1px}
 .core-star:after{transform:translate(-50%,-50%) rotate(90deg);width:65px}
-.core-particles{position:absolute;inset:23%;border-radius:50%;background-image:radial-gradient(#ffe3d6 1px,transparent 1.7px),radial-gradient(#ff6658 1px,transparent 1.6px);background-size:43px 39px,61px 57px;background-position:0 0,18px 22px;opacity:.75;animation:particles 18s linear infinite}
+.core-particles{position:absolute;inset:23%;border-radius:50%;background-image:radial-gradient(#ffe3d6 1px,transparent 1.7px),radial-gradient(#65b8ff 1px,transparent 1.6px);background-size:43px 39px,61px 57px;background-position:0 0,18px 22px;opacity:.75;animation:particles 18s linear infinite}
 .tap-hint{margin-top:30px;color:#c2b0af;font-size:15px;letter-spacing:.15px;text-align:center}
 .ultron-stage h1{font-size:clamp(30px,7vw,47px);font-weight:300;letter-spacing:-1.5px;margin:19px 0 0;text-align:center}
 .ultron-shortcuts{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -3px 18px;padding:0 3px 2px;flex-shrink:0}
 .ultron-shortcuts::-webkit-scrollbar{display:none}
-.ultron-shortcuts button{height:58px;flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:0 17px;border:1px solid rgba(255,205,197,.2);border-radius:40px;background:rgba(72,24,21,.28);color:#e7d8d6;font-size:14px;white-space:nowrap;cursor:pointer}
+.ultron-shortcuts button{height:58px;flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:0 17px;border:1px solid rgba(180,215,255,.22);border-radius:40px;background:rgba(18,48,86,.35);color:#e7d8d6;font-size:14px;white-space:nowrap;cursor:pointer}
 .ultron-shortcuts svg{width:20px;height:20px;stroke-width:1.8}
 .ultron-bottom{flex-shrink:0}
-.ultron-composer{height:80px;display:flex;align-items:center;gap:clamp(10px,3vw,22px);padding:0 10px 0 18px;border:1px solid rgba(255,198,190,.3);border-radius:50px;background:linear-gradient(100deg,rgba(48,20,19,.76),rgba(100,34,26,.48));box-shadow:0 0 30px rgba(142,30,22,.1),inset 0 0 16px rgba(255,96,75,.035)}
+.ultron-composer{height:80px;display:flex;align-items:center;gap:clamp(10px,3vw,22px);padding:0 10px 0 18px;border:1px solid rgba(165,205,255,.34);border-radius:50px;background:linear-gradient(100deg,rgba(8,24,48,.78),rgba(13,55,105,.52));box-shadow:0 0 30px rgba(20,95,190,.14),inset 0 0 16px rgba(70,155,255,.05)}
 .composer-tool{width:34px;height:42px;flex:0 0 auto;color:#f1e5e2}
 .composer-tool svg{width:24px;height:24px;stroke-width:1.9}
-.ultron-composer input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#fff0ed;font-size:17px;font-weight:400}
-.ultron-composer input::placeholder{color:#c6aaa6;opacity:1}
-.send-orb{width:62px;height:62px;flex:0 0 auto;border:0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#ff5146,#df201d);color:#fff;box-shadow:0 5px 20px rgba(241,44,34,.26);cursor:pointer}
+.ultron-composer input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#edf6ff;font-size:17px;font-weight:400}
+.ultron-composer input::placeholder{color:#a9c8e9;opacity:1}
+.send-orb{width:62px;height:62px;flex:0 0 auto;border:0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#268dff,#075fd6);color:#fff;box-shadow:0 5px 20px rgba(30,125,255,.3);cursor:pointer}
 .send-orb svg{width:25px;height:25px;stroke-width:2}
 .send-orb:disabled{opacity:.55;cursor:wait}
 .mic-orb.listening{animation:mic-glow 1.2s ease-in-out infinite}
-.ultron-notice{min-height:18px;margin-top:9px;text-align:center;color:#927d7b;font-size:10px;letter-spacing:.2px}
-.ultron-chat{width:min(100%,760px);max-height:min(54vh,560px);overflow:auto;padding:8px 4px 18px;scrollbar-width:thin;scrollbar-color:#64302d transparent}
-.chat-title{position:sticky;top:0;display:flex;align-items:center;gap:9px;padding:10px 0 14px;background:linear-gradient(#070303 75%,transparent);font-size:10px;letter-spacing:2px;color:#c6a9a5}
-.chat-title .mini-live{width:7px;height:7px;border:0;background:#ff5146;box-shadow:0 0 9px #ff5146}
-.chat-title button{margin-left:auto;background:transparent;border:1px solid #63302d;border-radius:20px;padding:7px 12px;color:#d7b9b4;font-size:10px}
+.ultron-notice{min-height:18px;margin-top:9px;text-align:center;color:#819bb9;font-size:10px;letter-spacing:.2px}
+.ultron-chat{width:min(100%,760px);max-height:min(54vh,560px);overflow:auto;padding:8px 4px 18px;scrollbar-width:thin;scrollbar-color:#214d7b transparent}
+.chat-title{position:sticky;top:0;display:flex;align-items:center;gap:9px;padding:10px 0 14px;background:linear-gradient(#030711 75%,transparent);font-size:10px;letter-spacing:2px;color:#c6a9a5}
+.chat-title .mini-live{width:7px;height:7px;border:0;background:#268dff;box-shadow:0 0 9px #268dff}
+.chat-title button{margin-left:auto;background:transparent;border:1px solid #244f7e;border-radius:20px;padding:7px 12px;color:#bdd8f5;font-size:10px}
 .ultron-message{margin:12px 0 20px;max-width:90%}
 .ultron-message.user{margin-left:auto;text-align:right}
-.ultron-message small{font-size:9px;letter-spacing:2px;color:#ff8175}
+.ultron-message small{font-size:9px;letter-spacing:2px;color:#7dbdff}
 .ultron-message p{margin:6px 0 0;font-size:15px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;color:#f1e6e3}
 .thinking span{animation:core-pulse 1s infinite}.thinking span:nth-child(2){animation-delay:.2s}.thinking span:nth-child(3){animation-delay:.4s}
 .large-text .tap-hint,.large-text .ultron-shortcuts button,.large-text .ultron-composer input{font-size:19px}
-button:focus-visible,input:focus-visible{outline:2px solid #ff7167;outline-offset:4px}
+button:focus-visible,input:focus-visible{outline:2px solid #69b2ff;outline-offset:4px}
 @keyframes tick-spin{to{transform:rotate(360deg)}}
 @keyframes web-drift{0%{transform:rotate(0deg) scale(.9,.98)}50%{border-radius:58% 42% 43% 57%/41% 57% 43% 59%}100%{transform:rotate(24deg) scale(1.02,.9)}}
 @keyframes core-pulse{0%,100%{opacity:.65;transform:scale(.88)}50%{opacity:1;transform:scale(1.12)}}
 @keyframes particles{to{transform:rotate(360deg)}}
-@keyframes mic-glow{50%{box-shadow:0 0 0 9px rgba(255,64,54,.2),0 0 30px rgba(255,64,54,.4)}}
+@keyframes mic-glow{50%{box-shadow:0 0 0 9px rgba(50,145,255,.24),0 0 30px rgba(50,145,255,.45)}}
 @media(min-width:760px){.ultron-shell{max-width:980px;margin:0 auto;padding-left:42px;padding-right:42px}.ultron-stage{min-height:540px}.core-button{width:390px;height:390px;max-width:390px;max-height:390px}.ultron-bottom{width:min(100%,760px);margin:0 auto}.ultron-shortcuts{width:min(100%,760px);margin-left:auto;margin-right:auto}}
 @media(max-width:420px){.ultron-shell{padding-left:16px;padding-right:16px}.ultron-header{height:60px}.ultron-brand>span{font-size:18px;letter-spacing:4px}.ultron-brand small{font-size:12px;margin-top:7px}.ultron-actions{gap:17px}.ultron-actions svg{width:24px;height:24px}.core-button{min-width:250px;min-height:250px}.tap-hint{margin-top:25px;font-size:14px}.ultron-stage h1{font-size:34px}.ultron-composer{height:72px;padding-left:13px;gap:8px}.send-orb{width:56px;height:56px}.ultron-composer input{font-size:16px}.scan-tool{display:none}.ultron-shortcuts button{height:54px;font-size:13px;padding:0 15px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
