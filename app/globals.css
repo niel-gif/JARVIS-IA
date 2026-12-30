@@ -73,3 +73,11 @@ button:focus-visible,input:focus-visible{outline:2px solid #69b2ff;outline-offse
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 
 /* Keep the Android wrapper visually aligned with the hosted JARVIS interface. */
+
+
+/* Keep a visible JARVIS energy core above saved conversations. */
+.chat-core{position:relative;flex:0 0 auto;width:104px;height:104px;margin:0 auto 8px;border:1px solid rgba(89,170,255,.45);border-radius:50%;background:radial-gradient(circle,rgba(60,153,255,.2),rgba(3,16,37,.55) 62%,transparent 70%);box-shadow:0 0 28px rgba(31,126,255,.22),inset 0 0 22px rgba(51,146,255,.18);display:grid;place-items:center;cursor:pointer;overflow:hidden}
+.chat-core-orbit{position:absolute;inset:9px;border:1px dashed rgba(104,188,255,.75);border-radius:50%;animation:tick-spin 16s linear infinite}
+.chat-core-glow{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle,#bde4ff 0 4%,#4ca9ff 12%,rgba(20,105,230,.48) 38%,transparent 72%);filter:drop-shadow(0 0 12px #258cff);animation:core-pulse 2.4s ease-in-out infinite}
+.chat-core-star{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 10px 5px #399dff,0 0 24px 12px #075fd6}
+@media(max-width:420px){.chat-core{width:76px;height:76px;margin-bottom:4px}.chat-core-orbit{inset:7px}.chat-core-glow{width:43px;height:43px}}
