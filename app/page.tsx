@@ -6,7 +6,7 @@ import { AppLauncher } from "@capacitor/app-launcher";
 import { Haptics, ImpactStyle } from "@capacitor/haptics";
 import { SpeechRecognition } from "@capacitor-community/speech-recognition";
 import { TextToSpeech } from "@capacitor-community/text-to-speech";
-import { Accessibility, AudioLines, Camera, MessageSquareText, Mic, Plus, Scan, Send, SlidersHorizontal, Sparkles, VolumeX, X } from "lucide-react";
+import { Accessibility, AudioLines, Camera, MessageSquareText, Mic, Plus, Scan, Send, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import Orb3D from "../native/Orb3D";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
