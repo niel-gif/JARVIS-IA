@@ -1,17 +1,28 @@
 # JARVIS IA
 
-Assistente inteligente multiplataforma, pensado para funcionar em celulares e computadores.
+Assistente inteligente multiplataforma, com interface responsiva, conversa com IA e recursos de voz do navegador.
 
-## Estado atual
+## Funcionalidades implementadas
 
-Esta primeira versão contém a interface responsiva e a estrutura inicial do projeto. A conversa com IA, reconhecimento de voz, síntese de voz, memória e sincronização ainda serão integrados.
+- Interface adaptável para celular e computador.
+- Chat conectado ao endpoint de servidor `/api/chat`.
+- Integração com Vercel AI Gateway usando chave somente no servidor.
+- Histórico local no navegador (não sincronizado entre dispositivos).
+- Reconhecimento de voz quando suportado pelo navegador.
+- Leitura das respostas em voz alta pelo mecanismo do dispositivo.
+- Manifesto PWA para instalação em dispositivos compatíveis.
+- Limite básico de solicitações por instância e validação de mensagens.
 
-## Tecnologias
+## Configuração
 
-- Next.js 15
-- React 19
-- TypeScript
-- Lucide React
+1. Crie uma chave no painel do Vercel AI Gateway.
+2. Configure as variáveis no ambiente de hospedagem:
+   - `AI_GATEWAY_API_KEY`: sua chave privada.
+   - `JARVIS_MODEL`: identificador de um modelo atualmente disponível no AI Gateway.
+3. Nunca publique a chave no GitHub, no frontend ou em capturas de tela.
+4. Faça um novo deploy depois de salvar as variáveis.
+
+O arquivo `.env.example` documenta os nomes das variáveis. Para desenvolvimento local, copie-o para `.env.local` e preencha os valores sem enviar esse arquivo ao Git.
 
 ## Executar localmente
 
@@ -22,14 +33,17 @@ npm run dev
 
 Abra http://localhost:3000.
 
-## Próximas etapas
+## Observações importantes
 
-1. Conectar um backend de IA com gestão segura de credenciais.
-2. Implementar conversa real e histórico.
-3. Adicionar entrada e saída de voz.
-4. Preparar instalação PWA e sincronização entre dispositivos.
-5. Configurar autenticação, memória e controles de privacidade.
+- Sem as duas variáveis de ambiente, o chat informa que a integração precisa ser configurada.
+- O reconhecimento de voz depende do suporte e das permissões do navegador. O áudio pode ser processado pelo próprio navegador/serviço de reconhecimento.
+- O histórico fica somente no armazenamento local do navegador e não é sincronizado.
+- O limitador de requisições em memória é uma proteção básica por instância, não substitui rate limiting distribuído, autenticação ou controles de custo em produção.
+- A instalação PWA depende do navegador e da hospedagem HTTPS.
 
-## Segurança
+## Próximas melhorias
 
-Nunca coloque chaves de API no código do frontend ou no repositório. Use variáveis de ambiente no servidor.
+- Rate limiting distribuído e autenticação.
+- Sincronização protegida de histórico entre dispositivos.
+- Voz em tempo real e seleção de vozes.
+- Configurações reais, acessibilidade e testes automatizados.
