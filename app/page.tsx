@@ -48,7 +48,7 @@ export default function Home() {
       if (!response.ok) throw new Error(data.error || "Não consegui responder agora.");
       const answer = String(data.message || "").trim();
       if (!answer) throw new Error("A resposta veio vazia. Tente novamente.");
-      setMessages(current => [...current, { role: "assistant", content: answer }].slice(-40));
+      setMessages(current => [...current, { role: "assistant" as const, content: answer }].slice(-40));
       if (speakReplies && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(answer); utterance.lang = "pt-BR"; utterance.rate = 1;
