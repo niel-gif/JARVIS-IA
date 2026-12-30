@@ -120,12 +120,17 @@ export default function Home() {
             <h1>{greeting}, operador.</h1>
           </>
         ) : (
+          <>
+          <button className="chat-core" aria-label="Falar com JARVIS" onClick={toggleVoice}>
+            <span className="chat-core-orbit" /><span className="chat-core-glow" /><span className="chat-core-star" />
+          </button>
           <section className="ultron-chat" aria-live="polite">
             <div className="chat-title"><span className="mini-live" /> SESSÃO JARVIS <button onClick={newChat}>Nova conversa</button></div>
             {messages.map((item, index) => <article className={`ultron-message ${item.role}`} key={index}><small>{item.role === "assistant" ? "JARVIS" : "VOCÊ"}</small><p>{item.content}</p></article>)}
             {busy && <article className="ultron-message assistant"><small>JARVIS</small><p className="thinking">Processando<span>.</span><span>.</span><span>.</span></p></article>}
             <div ref={bottomRef} />
           </section>
+          </>
         )}
       </section>
 
