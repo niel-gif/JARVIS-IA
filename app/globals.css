@@ -81,3 +81,54 @@ button:focus-visible,input:focus-visible{outline:2px solid #69b2ff;outline-offse
 .chat-core-glow{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle,#bde4ff 0 4%,#4ca9ff 12%,rgba(20,105,230,.48) 38%,transparent 72%);filter:drop-shadow(0 0 12px #258cff);animation:core-pulse 2.4s ease-in-out infinite}
 .chat-core-star{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 10px 5px #399dff,0 0 24px 12px #075fd6}
 @media(max-width:420px){.chat-core{width:76px;height:76px;margin-bottom:4px}.chat-core-orbit{inset:7px}.chat-core-glow{width:43px;height:43px}}
+
+
+/* JARVIS command-center visual system */
+:root{--cyan:#66caff;--electric:#258cff;--ice:#d8f1ff;--panel:rgba(8,25,49,.72)}
+.ultron-shell{background:radial-gradient(ellipse at 50% 42%,rgba(14,75,145,.18),transparent 38%),radial-gradient(ellipse at 50% 100%,rgba(10,88,190,.22),transparent 48%),#020611}
+.ultron-shell:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.16;background-image:linear-gradient(rgba(81,164,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(81,164,255,.12) 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(to bottom,transparent,#000 18%,#000 78%,transparent)}
+.ultron-brand>span{color:#eff9ff;text-shadow:0 0 18px rgba(70,164,255,.32)}
+.ultron-brand small{letter-spacing:1.7px;text-transform:uppercase;font-size:9px;color:#80b9e8}
+.ultron-brand small i{width:7px;height:7px;border:0;background:#42e6c1;box-shadow:0 0 12px #42e6c1}
+.system-ribbon{height:30px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(83,164,255,.16);border-bottom:1px solid rgba(83,164,255,.16);color:#7098bf;font-size:8px;letter-spacing:1.6px}
+.system-ribbon span{display:flex;align-items:center;gap:7px}
+.system-ribbon span:first-child i{width:5px;height:5px;border-radius:50%;background:#42e6c1;box-shadow:0 0 8px #42e6c1}
+.system-ribbon b{font-size:8px;color:#a8d9ff;border:1px solid rgba(100,184,255,.35);border-radius:4px;padding:2px 4px}
+.ultron-stage{position:relative}
+.core-button{width:min(82vw,430px);height:min(82vw,430px);max-width:46vh;max-height:46vh;filter:drop-shadow(0 0 42px rgba(35,130,255,.2))}
+.core-button:before{content:"";position:absolute;inset:4%;border:1px solid rgba(73,169,255,.18);border-radius:50%;box-shadow:inset 0 0 34px rgba(30,123,255,.08),0 0 35px rgba(30,123,255,.08);animation:core-pulse 5s ease-in-out infinite}
+.core-button:after{content:"J.A.R.V.I.S";position:absolute;bottom:8%;font-size:8px;letter-spacing:4px;color:#8bcaff;text-shadow:0 0 12px #258cff}
+.core-star{box-shadow:0 0 12px 6px #c8edff,0 0 34px 18px #298fff,0 0 100px 42px #0759d6}
+.tap-hint{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:#7faed7}
+.ultron-stage h1{font-size:clamp(28px,7vw,44px);font-weight:300;letter-spacing:-1px;color:#eaf7ff;text-shadow:0 0 24px rgba(54,150,255,.22)}
+.ultron-shortcuts{gap:9px}
+.ultron-shortcuts button{height:48px;border-radius:13px;padding:0 13px;background:linear-gradient(145deg,rgba(11,39,73,.8),rgba(5,17,36,.85));border:1px solid rgba(95,174,255,.24);color:#b9dfff;font-size:10px;letter-spacing:.4px;box-shadow:inset 0 1px rgba(255,255,255,.035),0 8px 24px rgba(0,0,0,.16)}
+.ultron-shortcuts button:active{transform:scale(.97);border-color:#57b7ff}
+.ultron-shortcuts svg{color:#62baff;width:17px;height:17px}
+.ultron-composer{height:76px;border-radius:20px;border-color:rgba(83,167,255,.48);background:linear-gradient(110deg,rgba(5,19,40,.94),rgba(9,44,85,.88));box-shadow:0 0 36px rgba(15,105,220,.17),inset 0 0 24px rgba(63,155,255,.08)}
+.send-orb{background:linear-gradient(145deg,#5bc4ff,#0873f2 62%,#0647b8);box-shadow:0 0 24px rgba(35,139,255,.48),inset 0 1px rgba(255,255,255,.3)}
+.ultron-notice{font-size:8px;letter-spacing:1px;text-transform:uppercase;color:#6387aa;display:flex;justify-content:center;align-items:center;gap:7px}
+.notice-pulse{width:5px;height:5px;border-radius:50%;background:#42e6c1;box-shadow:0 0 8px #42e6c1}
+.ultron-chat{max-height:min(58vh,620px);padding:8px 2px 18px}
+.chat-title{color:#82c8ff;letter-spacing:2.5px;font-size:9px}
+.chat-title button{border-color:rgba(82,169,255,.4);color:#b8ddff}
+.chat-core{width:94px;height:94px;margin:8px auto 10px;border-color:rgba(82,181,255,.65);background:radial-gradient(circle,rgba(50,151,255,.3),rgba(3,16,37,.7) 62%,transparent 70%);box-shadow:0 0 38px rgba(31,126,255,.3),inset 0 0 28px rgba(51,146,255,.2)}
+.ultron-message{max-width:94%;margin:15px 0 22px;padding:13px 15px;border:1px solid rgba(87,157,224,.17);border-radius:4px 16px 16px 16px;background:linear-gradient(135deg,rgba(8,27,52,.72),rgba(4,14,29,.72));box-shadow:0 8px 25px rgba(0,0,0,.12)}
+.ultron-message.user{margin-left:auto;border-radius:16px 4px 16px 16px;border-color:rgba(44,139,255,.28);background:linear-gradient(135deg,rgba(9,49,92,.72),rgba(4,22,46,.82))}
+.ultron-message small{font-size:8px;letter-spacing:1.8px;color:#6fc0ff}
+.formatted-message{color:#d9eaff;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+.formatted-message p{margin:7px 0;color:inherit;font-size:inherit;line-height:inherit;white-space:pre-wrap}
+.formatted-message strong{color:#fff;font-weight:700}
+.formatted-message em{color:#a8d8ff}
+.formatted-message code{padding:2px 5px;border-radius:5px;background:rgba(52,137,221,.16);color:#a9dcff;font-size:.9em}
+.message-heading{font-size:15px;color:#9bd7ff;margin:12px 0 5px;font-weight:600}
+.message-list{margin:8px 0;padding-left:22px}
+.message-list li{padding:2px 0}
+.ultron-message.assistant .formatted-message a{color:#76c7ff}
+.system-thinking .core-glow,.system-thinking .chat-core-glow{animation-duration:.75s}
+.system-thinking .core-star,.system-thinking .chat-core-star{animation:star-pulse .8s ease-in-out infinite}
+.system-listening .core-button,.system-listening .chat-core{filter:drop-shadow(0 0 36px rgba(51,170,255,.5))}
+.system-listening .core-glow,.system-listening .chat-core-glow{animation-duration:.65s}
+@keyframes scanline{0%{transform:translateY(-120%)}100%{transform:translateY(120vh)}}
+@media(min-width:760px){.system-ribbon,.ultron-header{width:min(100%,900px);margin-left:auto;margin-right:auto}.ultron-stage{min-height:500px}.ultron-chat{max-height:58vh}.ultron-bottom{width:min(100%,760px)}}
+@media(max-width:420px){.system-ribbon{font-size:7px;letter-spacing:1px}.ultron-shortcuts button{height:44px;padding:0 10px;font-size:9px}.ultron-composer{height:68px;border-radius:18px}.chat-core{width:78px;height:78px}.formatted-message{font-size:13px}}
