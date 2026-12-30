@@ -47,3 +47,14 @@ Abra http://localhost:3000.
 - Sincronização protegida de histórico entre dispositivos.
 - Voz em tempo real e seleção de vozes.
 - Configurações reais, acessibilidade e testes automatizados.
+
+## Privacidade e recursos nativos do Android
+
+- O histórico de conversa é salvo no armazenamento local do aplicativo; não é sincronizado automaticamente.
+- As mensagens enviadas ao assistente são encaminhadas ao provedor de IA configurado no servidor (Groq ou Vercel AI Gateway). Não coloque senhas, códigos de autenticação ou dados financeiros no chat.
+- O reconhecimento de voz depende do serviço de reconhecimento configurado no Android. O áudio pode ser processado pelo provedor desse serviço, fora do JARVIS.
+- A escuta da palavra de ativação é opcional. Antes de ativá-la, o aplicativo apresenta um aviso; enquanto ativa, o Android mantém uma notificação persistente com opção para parar a escuta.
+- O usuário pode negar permissões e continuar usando o chat por texto. A câmera e outros recursos sensíveis devem ser iniciados somente após uma ação explícita e uma explicação do uso.
+- Recursos de acessibilidade do Android não serão usados para contornar proteções do sistema nem para permitir que um agente execute ações autônomas em outros aplicativos. Ações nativas devem usar APIs específicas e confirmação do usuário quando tiverem efeitos externos.
+
+Antes de distribuir publicamente, publique uma política de privacidade completa, revise a declaração de dados do provedor de IA e teste permissões e notificações em diferentes versões do Android.
