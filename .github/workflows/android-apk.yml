@@ -7,6 +7,8 @@ on:
       - "capacitor.config.json"
       - "www/**"
       - "app/**"
+      - "native/**"
+      - "vite.native.config.ts"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/android-apk.yml"
@@ -47,8 +49,11 @@ jobs:
       - name: Install web dependencies
         run: npm install
 
-      - name: Install Capacitor
-        run: npm install --no-save @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7
+      - name: Install Capacitor and native web bundler
+        run: npm install --no-save @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7 vite@6.4.1
+
+      - name: Build bundled app interface
+        run: npm run build:native
 
       - name: Create Android project
         run: npx cap add android
