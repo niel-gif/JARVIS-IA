@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-export default function Orb3D({ color = "#258cff", intensity = 0.9, animated = true }: { color?: string; intensity?: number; animated?: boolean }) {
+export default function Orb3D({ color = "#258cff", intensity = 0.9, animated = true, variant = "reactor" }: { color?: string; intensity?: number; animated?: boolean; variant?: string }) {
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = host.current;
@@ -25,7 +25,7 @@ export default function Orb3D({ color = "#258cff", intensity = 0.9, animated = t
     // Smooth plasma heart with animated Fresnel-like illumination.
     const uniforms = { uTime: { value: 0 }, uColor: { value: blue }, uPower: { value: intensity } };
     const heart = new THREE.Mesh(
-      new THREE.SphereGeometry(1.12, 96, 96),
+      (variant === "crystal" ? new THREE.IcosahedronGeometry(1.12, 4) : variant === "atom" ? new THREE.OctahedronGeometry(1.12, 3) : variant === "pulse" ? new THREE.DodecahedronGeometry(1.12, 5) : new THREE.SphereGeometry(1.12, 96, 96)),
       new THREE.ShaderMaterial({
         uniforms,
         vertexShader: `
@@ -87,7 +87,7 @@ export default function Orb3D({ color = "#258cff", intensity = 0.9, animated = t
 
     // Fine luminous wire shell.
     const shell = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(1.28, 4),
+      (variant === "crystal" ? new THREE.OctahedronGeometry(1.34, 2) : variant === "atom" ? new THREE.SphereGeometry(1.32, 20, 12) : variant === "pulse" ? new THREE.DodecahedronGeometry(1.3, 1) : new THREE.IcosahedronGeometry(1.28, 3)),
       new THREE.MeshBasicMaterial({ color: blue, wireframe: true, transparent: true, opacity: 0.17 * intensity, blending: THREE.AdditiveBlending })
     );
     root.add(shell);
@@ -115,7 +115,8 @@ export default function Orb3D({ color = "#258cff", intensity = 0.9, animated = t
 
     // Multiple tilted holographic rings and segmented arcs.
     const rings: THREE.Mesh[] = [];
-    for (let i=0;i<5;i++) {
+    const ringCount = variant === "atom" ? 7 : variant === "holo" ? 3 : variant === "crystal" ? 4 : 5;
+    for (let i=0;i<ringCount;i++) {
       const ring = new THREE.Mesh(
         new THREE.TorusGeometry(1.62 + i*0.105, i===0?0.012:0.004, 8, 240),
         new THREE.MeshBasicMaterial({ color: i===0?"#9edfff":blue, transparent:true, opacity:(i===0?0.68:0.28-i*0.025)*intensity, blending:THREE.AdditiveBlending })
@@ -124,7 +125,8 @@ export default function Orb3D({ color = "#258cff", intensity = 0.9, animated = t
       root.add(ring); rings.push(ring);
     }
     const arcs: THREE.Line[] = [];
-    for (let i=0;i<8;i++) {
+    const arcCount = variant === "holo" ? 14 : variant === "pulse" ? 5 : 8;
+    for (let i=0;i<arcCount;i++) {
       const pts: THREE.Vector3[]=[];
       const start=i*Math.PI/4;
       for(let j=0;j<=48;j++) {
@@ -178,6 +180,6 @@ export default function Orb3D({ color = "#258cff", intensity = 0.9, animated = t
       });
       renderer.dispose(); renderer.domElement.remove();
     };
-  },[color,intensity,animated]);
+  },[color,intensity,animated,variant]);
   return <div className="jarvis-orb3d" ref={host} aria-hidden="true"><div className="orb3d-halo" /></div>;
 }
