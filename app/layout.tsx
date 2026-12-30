@@ -4,7 +4,8 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "JARVIS IA",
   description: "Seu assistente inteligente, em qualquer dispositivo.",
-  applicationName: "JARVIS IA"
+  applicationName: "JARVIS IA",
+  manifest: "/manifest.webmanifest"
 };
 
 export const viewport: Viewport = {
