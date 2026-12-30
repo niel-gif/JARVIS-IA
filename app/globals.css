@@ -20,3 +20,36 @@ button{color:inherit}
 
 /* Chat and voice controls */
 .settings-item{width:100%;border:0;background:transparent;text-align:left;cursor:pointer}.chat-panel{margin-top:2px;min-height:270px;max-height:calc(100vh - 300px);overflow:auto;border:1px solid var(--line);border-radius:11px;background:linear-gradient(145deg,#0a1724,#07111c);padding:22px}.chat-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.chat-heading h2{font-size:18px;margin:7px 0 0}.clear-chat{border:1px solid var(--line);background:#0d1c2a;color:#89a5b9;padding:8px 11px;border-radius:6px;font-size:9px;cursor:pointer}.message-row{display:flex;gap:11px;margin:18px 0;max-width:92%}.message-row.user{margin-left:auto;flex-direction:row-reverse}.message-avatar{width:30px;height:30px;flex:0 0 30px;border:1px solid #4bcce54a;border-radius:9px;background:#102a3d;color:var(--cyan);display:grid;place-items:center;font-size:10px}.message-row.user .message-avatar{background:#173c53;color:#d9f8ff}.message-body{min-width:0;padding:2px 0}.message-body>span{font:8px 'DM Mono',monospace;letter-spacing:1.2px;color:#6f9bb2}.message-body p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0;color:#d7e5f0;font-size:12px;line-height:1.75}.message-row.user .message-body{text-align:right}.typing span{animation:pulse 1s infinite}.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}@keyframes pulse{50%{opacity:.2}}.mic-button.listening{color:#ff7e9b;background:#4b1e32;border-radius:7px;animation:micPulse 1.2s infinite}@keyframes micPulse{50%{box-shadow:0 0 0 5px #e75a7b20}}.send-button:disabled{opacity:.35;cursor:not-allowed}@media(max-width:760px){.chat-panel{max-height:none;min-height:260px;padding:15px}.message-row{max-width:100%}.chat-heading h2{font-size:16px}.clear-chat{font-size:8px;padding:7px}}
+
+
+/* Mobile interaction and layout hardening */
+html{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth}
+body{min-height:100dvh}
+button{touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.sidebar-backdrop{display:none}
+@media(max-width:760px){
+  .shell{min-height:100dvh;overflow-x:clip}
+  .sidebar{height:100dvh;min-height:100dvh;overflow-y:auto;overscroll-behavior:contain;width:min( min(82vw, 300px), 300px);padding-bottom:max(22px,env(safe-area-inset-bottom))}
+  .sidebar-backdrop{display:block;position:fixed;z-index:9;inset:0;width:100%;height:100%;border:0;border-radius:0;background:rgba(0,5,12,.66);backdrop-filter:blur(3px);padding:0}
+  .main-panel{width:100%;min-width:0}
+  .topbar{padding-top:env(safe-area-inset-top);height:calc(58px + env(safe-area-inset-top))}
+  .content{padding-bottom:max(22px,env(safe-area-inset-bottom))}
+  .hero-card{min-height:245px}
+  .composer{position:relative}
+  .composer input{font-size:16px}
+  .composer input::placeholder{font-size:11px}
+  .chat-panel{overflow:visible}
+  .message-body p{font-size:14px}
+}
+@media(max-width:360px){
+  .content{padding-left:12px;padding-right:12px}
+  .welcome-row{flex-wrap:wrap}
+  .date-chip{margin-left:auto}
+  .hero-copy{left:16px}
+  .hero-copy h2{font-size:25px}
+  .hero-footer{letter-spacing:.3px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
