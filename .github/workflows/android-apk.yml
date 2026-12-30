@@ -299,7 +299,7 @@ jobs:
               if (now - lastWakeAt < 15000) return;
               lastWakeAt = now;
               updateStatus("Palavra JARVIS detectada. Aguardando você abrir o assistente.");
-              Intent open = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("jarvis://wake"), this);
+              Intent open = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("jarvis://wake"), this, MainActivity.class);
               open.setClass(this, MainActivity.class);
               open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
               PendingIntent pending = PendingIntent.getActivity(
@@ -342,7 +342,11 @@ jobs:
           }
           EOF
           MANIFEST="android/app/src/main/AndroidManifest.xml"
-          sed -i '/<uses-permission android:name="android.permission.INTERNET"/a\    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />' "$MANIFEST"
+          for permission in FOREGROUND_SERVICE FOREGROUND_SERVICE_MICROPHONE POST_NOTIFICATIONS; do
+            if ! grep -q "android.permission.${permission}" "$MANIFEST"; then
+              sed -i "/<application/i\\    <uses-permission android:name=\\"android.permission.${permission}\\" />" "$MANIFEST"
+            fi
+          done
           sed -i 's#</application>#    <service android:name=".AssistantBackgroundService" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="microphone" />\n  </application>#' "$MANIFEST"
           python - <<'PY'
           from pathlib import Path
