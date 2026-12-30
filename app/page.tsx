@@ -77,6 +77,7 @@ export default function Home() {
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<Recognition | null>(null);
+  const toggleVoiceRef = useRef<() => Promise<void>>(async () => undefined);
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
@@ -86,7 +87,7 @@ export default function Home() {
       const now = Date.now();
       if (now - lastWakeAt < 2000) return;
       lastWakeAt = now;
-      window.setTimeout(() => { if (!disposed) void toggleVoice(); }, 650);
+      window.setTimeout(() => { if (!disposed) void toggleVoiceRef.current(); }, 650);
     };
     const listener = App.addListener("appUrlOpen", ({ url }) => {
       if (url.startsWith("jarvis://wake")) activateFromWake();
@@ -191,6 +192,8 @@ export default function Home() {
     recognitionRef.current = recognition;
     try { recognition.start(); setVoiceOn(true); setNotice("Ouvindo… fale seu comando."); } catch { setVoiceOn(false); setNotice("Não foi possível iniciar o microfone."); }
   }
+
+  toggleVoiceRef.current = toggleVoice;
 
   function newChat() {
     window.speechSynthesis?.cancel(); if (Capacitor.isNativePlatform()) void TextToSpeech.stop().catch(() => undefined); setMessages([]); setMessage(""); setNotice("");
