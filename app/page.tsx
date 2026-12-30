@@ -130,10 +130,10 @@ export default function Home() {
   }
 
   async function toggleBackground() {
-    if (!Capacitor.isNativePlatform()) { setNotice("O modo de segundo plano está disponível no APK Android."); return; }
+    if (!Capacitor.isNativePlatform()) { setNotice("A escuta da palavra JARVIS está disponível no APK Android."); return; }
     try {
-      if (backgroundOn) { await BackgroundAssistant.stop(); setBackgroundOn(false); setNotice("Modo de segundo plano desativado."); }
-      else { await BackgroundAssistant.start(); setBackgroundOn(true); setNotice("JARVIS em segundo plano. O Android exibirá uma notificação persistente."); }
+      if (backgroundOn) { await BackgroundAssistant.stop(); setBackgroundOn(false); setNotice("Escuta da palavra JARVIS desativada."); }
+      else { await BackgroundAssistant.start(); setBackgroundOn(true); setNotice("Escuta experimental ativa. O microfone fica indicado na notificação; diga JARVIS e toque no aviso para abrir."); }
     } catch { setNotice("Não foi possível iniciar o serviço. Verifique as permissões e tente novamente."); }
   }
 
@@ -182,7 +182,7 @@ export default function Home() {
         <div className="ultron-brand"><span>J A R V I S</span><small><i /> Standalone</small></div>
         <nav className="ultron-actions" aria-label="Controles do JARVIS">
           <button aria-label="Aumentar texto" title="Acessibilidade" onClick={() => setLargeText(v => !v)}><Accessibility /></button>
-          <button aria-label={backgroundOn ? "Desativar segundo plano" : "Ativar segundo plano"} title={backgroundOn ? "Segundo plano ativo" : "Ativar segundo plano"} onClick={toggleBackground}><Accessibility /></button>
+          <button aria-label={backgroundOn ? "Desativar escuta do JARVIS" : "Ativar escuta do JARVIS"} title={backgroundOn ? "Escuta da palavra JARVIS ativa" : "Ativar escuta da palavra JARVIS"} onClick={toggleBackground}><Accessibility /></button>
           <button aria-label="Ir para conversa" title="Conversa" onClick={() => inputRef.current?.focus()}><MessageSquareText /></button>
           <button aria-label="Personalizar JARVIS" title="Personalizar" onClick={() => setSettingsOpen(v => !v)}><SlidersHorizontal /></button>
           <button className={`mission-switch ${missionMode ? "active" : ""}`} aria-label={missionMode ? "Desativar Modo Missão" : "Ativar Modo Missão"} aria-pressed={missionMode} title="Modo Missão" onClick={() => setMissionMode(v => !v)}><Sparkles /></button>
@@ -219,7 +219,7 @@ export default function Home() {
         <div className="deck-status">
           <div className={voiceOn ? "deck-status-item active" : "deck-status-item"}><i /> <span>CANAL DE VOZ</span><b>{voiceOn ? "OUVINDO" : "EM ESPERA"}</b></div>
           <div className={busy ? "deck-status-item active" : "deck-status-item"}><i /> <span>PROCESSAMENTO</span><b>{busy ? "ATIVO" : "DISPONÍVEL"}</b></div>
-          <div className={backgroundOn ? "deck-status-item active" : "deck-status-item"}><i /> <span>SEGUNDO PLANO</span><b>{backgroundOn ? "ATIVO" : "DESATIVADO"}</b></div>
+          <div className={backgroundOn ? "deck-status-item active" : "deck-status-item"}><i /> <span>PALAVRA-CHAVE</span><b>{backgroundOn ? "ESCUTANDO" : "DESATIVADA"}</b></div>
         </div>
       </section>
 
