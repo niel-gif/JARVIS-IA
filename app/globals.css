@@ -377,3 +377,11 @@ button:focus-visible,input:focus-visible{outline:2px solid #69b2ff;outline-offse
 .orb-pulse{border:3px double color-mix(in srgb,var(--swatch) 70%,white);box-shadow:0 0 0 5px color-mix(in srgb,var(--swatch) 13%,transparent),0 0 18px var(--swatch)}
 .orb-holo{background:radial-gradient(circle at 50% 50%,transparent 0 22%,color-mix(in srgb,var(--swatch) 75%,transparent) 24% 27%,transparent 30% 48%,color-mix(in srgb,var(--swatch) 65%,transparent) 50% 53%,transparent 56%);border-style:dashed}
 @media(max-width:360px){.orb-style-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* AI provider and private per-session key controls */
+.ai-provider-field { display: grid; gap: 7px; margin: 12px 0; color: var(--muted, #91a9c7); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.ai-provider-field input, .ai-provider-field select { width: 100%; min-width: 0; border: 1px solid rgba(91,166,255,.22); border-radius: 10px; background: rgba(4,14,29,.82); color: #eaf4ff; padding: 12px 13px; font: inherit; font-size: 13px; letter-spacing: normal; outline: none; }
+.ai-provider-field input:focus, .ai-provider-field select:focus { border-color: var(--accent, #258cff); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #258cff) 18%, transparent); }
+.ai-provider-field select { appearance: auto; }
+.ai-key-note { margin: 10px 0 4px; color: rgba(177,202,229,.72); font-size: 11px; line-height: 1.55; letter-spacing: normal; text-transform: none; }
