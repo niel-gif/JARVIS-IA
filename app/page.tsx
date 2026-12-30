@@ -10,7 +10,7 @@ type Recognition = { lang: string; continuous: boolean; interimResults: boolean;
 type SpeechWindow = Window & { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
 
 function inlineFormat(value: string) {
-  return value.split(/(\\*\\*.*?\\*\\*|\\*[^*]+\\*|\x60[^\x60]+\x60)/g).map((part, index) => {
+  return value.split(/(\*\*.*?\*\*|\*[^*]+\*|\x60[^\x60]+\x60)/g).map((part, index) => {
     if (part.startsWith("**") && part.endsWith("**")) return <strong key={index}>{part.slice(2, -2)}</strong>;
     if (part.startsWith("*") && part.endsWith("*")) return <em key={index}>{part.slice(1, -1)}</em>;
     if (part.startsWith("\x60") && part.endsWith("\x60")) return <code key={index}>{part.slice(1, -1)}</code>;
@@ -19,7 +19,7 @@ function inlineFormat(value: string) {
 }
 
 function FormattedMessage({ content }: { content: string }) {
-  const lines = content.split("\\n");
+  const lines = content.split("\n");
   const blocks: React.ReactNode[] = [];
   let list: string[] = [];
   let listType: "ul" | "ol" | null = null;
@@ -32,15 +32,15 @@ function FormattedMessage({ content }: { content: string }) {
   lines.forEach((raw, index) => {
     const line = raw.trim();
     if (!line) { flush(); return; }
-    const bullet = /^(?:[-*•])\\s+(.+)$/.exec(line);
-    const numbered = /^\\d+[.)]\\s+(.+)$/.exec(line);
+    const bullet = /^(?:[-*•])\s+(.+)$/.exec(line);
+    const numbered = /^\d+[.)]\s+(.+)$/.exec(line);
     if (bullet || numbered) {
       const nextType = bullet ? "ul" : "ol";
       if (listType && listType !== nextType) flush();
       listType = nextType; list.push((bullet || numbered)![1]); return;
     }
     flush();
-    const heading = /^(#{1,3})\\s+(.+)$/.exec(line);
+    const heading = /^(#{1,3})\s+(.+)$/.exec(line);
     if (heading) blocks.push(<h3 className="message-heading" key={index}>{inlineFormat(heading[2])}</h3>);
     else blocks.push(<p key={index}>{inlineFormat(line)}</p>);
   });
