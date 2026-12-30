@@ -70,7 +70,7 @@ jobs:
           sed -i '/<application/i\    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />' "$MANIFEST"
           sed -i '/<application/i\    <queries><package android:name="com.whatsapp" /><package android:name="com.google.android.youtube" /><package android:name="com.android.chrome" /><package android:name="com.spotify.music" /><package android:name="com.instagram.android" /><package android:name="org.telegram.messenger" /><package android:name="com.google.android.apps.maps" /><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>' "$MANIFEST"
 
-      - name: Add native background assistant service
+      - name: Add native voice activation service
         shell: bash
         run: |
           set -e
@@ -78,12 +78,9 @@ jobs:
           mkdir -p "$JAVA_DIR"
           cat > "$JAVA_DIR/MainActivity.java" <<'EOF'
           package com.guts.jarvis;
-
           import com.getcapacitor.BridgeActivity;
-
           public class MainActivity extends BridgeActivity {
-            @Override
-            public void onCreate(android.os.Bundle savedInstanceState) {
+            @Override public void onCreate(android.os.Bundle savedInstanceState) {
               registerPlugin(BackgroundAssistantPlugin.class);
               super.onCreate(savedInstanceState);
             }
@@ -92,23 +89,56 @@ jobs:
           cat > "$JAVA_DIR/BackgroundAssistantPlugin.java" <<'EOF'
           package com.guts.jarvis;
 
+          import android.Manifest;
           import android.content.Intent;
+          import android.speech.SpeechRecognizer;
           import com.getcapacitor.Plugin;
           import com.getcapacitor.PluginCall;
           import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.PermissionState;
           import com.getcapacitor.annotation.CapacitorPlugin;
+          import com.getcapacitor.annotation.Permission;
+          import com.getcapacitor.annotation.PermissionCallback;
 
-          @CapacitorPlugin(name = "BackgroundAssistant")
+          @CapacitorPlugin(
+            name = "BackgroundAssistant",
+            permissions = {
+              @Permission(alias = "microphone", strings = { Manifest.permission.RECORD_AUDIO }),
+              @Permission(alias = "notifications", strings = { Manifest.permission.POST_NOTIFICATIONS })
+            }
+          )
           public class BackgroundAssistantPlugin extends Plugin {
             @PluginMethod
             public void start(PluginCall call) {
+              if (!SpeechRecognizer.isRecognitionAvailable(getContext())) {
+                call.reject("Este Android não disponibilizou um serviço de reconhecimento de voz.");
+                return;
+              }
+              requestPermissionForAlias("microphone", call, "microphonePermissionCallback");
+            }
+
+            @PermissionCallback
+            private void microphonePermissionCallback(PluginCall call) {
+              if (getPermissionState("microphone") != PermissionState.GRANTED) {
+                call.reject("A permissão do microfone é necessária para ouvir a palavra JARVIS.");
+                return;
+              }
+              requestPermissionForAlias("notifications", call, "notificationPermissionCallback");
+            }
+
+            @PermissionCallback
+            private void notificationPermissionCallback(PluginCall call) {
+              if (getPermissionState("notifications") != PermissionState.GRANTED) {
+                call.reject("Permita notificações para manter um indicador visível enquanto o microfone estiver ativo.");
+                return;
+              }
               try {
                 Intent intent = new Intent(getContext(), AssistantBackgroundService.class);
                 if (android.os.Build.VERSION.SDK_INT >= 26) getContext().startForegroundService(intent);
                 else getContext().startService(intent);
                 call.resolve();
               } catch (Exception error) {
-                call.reject("Não foi possível iniciar o serviço em segundo plano.", error);
+                call.reject("Não foi possível iniciar a escuta. Abra o app e tente novamente.", error);
               }
             }
 
@@ -118,7 +148,7 @@ jobs:
                 getContext().stopService(new Intent(getContext(), AssistantBackgroundService.class));
                 call.resolve();
               } catch (Exception error) {
-                call.reject("Não foi possível parar o serviço em segundo plano.", error);
+                call.reject("Não foi possível parar a escuta.", error);
               }
             }
           }
@@ -129,56 +159,189 @@ jobs:
           import android.app.Notification;
           import android.app.NotificationChannel;
           import android.app.NotificationManager;
+          import android.app.PendingIntent;
           import android.app.Service;
           import android.content.Intent;
+          import android.content.pm.ServiceInfo;
           import android.os.Build;
+          import android.os.Bundle;
+          import android.os.Handler;
           import android.os.IBinder;
+          import android.os.Looper;
+          import android.speech.RecognitionListener;
+          import android.speech.RecognizerIntent;
+          import android.speech.SpeechRecognizer;
           import androidx.core.app.NotificationCompat;
+          import androidx.core.app.ServiceCompat;
+          import java.text.Normalizer;
+          import java.util.ArrayList;
+          import java.util.Locale;
 
           public class AssistantBackgroundService extends Service {
-            private static final String CHANNEL_ID = "jarvis_assistant_status";
+            private static final String CHANNEL_ID = "jarvis_voice_status";
             private static final int NOTIFICATION_ID = 7101;
+            private static final int WAKE_NOTIFICATION_ID = 7102;
+            private static final String ACTION_STOP = "com.guts.jarvis.STOP_VOICE";
+            private final Handler handler = new Handler(Looper.getMainLooper());
+            private SpeechRecognizer recognizer;
+            private boolean running = false;
+            private long lastWakeAt = 0L;
 
-            @Override
-            public void onCreate() {
+            @Override public void onCreate() {
               super.onCreate();
-              if (Build.VERSION.SDK_INT >= 26) {
+              NotificationManager manager = getSystemService(NotificationManager.class);
+              if (Build.VERSION.SDK_INT >= 26 && manager != null) {
                 NotificationChannel channel = new NotificationChannel(
-                  CHANNEL_ID, "JARVIS em segundo plano", NotificationManager.IMPORTANCE_LOW
+                  CHANNEL_ID, "Escuta de ativação do JARVIS", NotificationManager.IMPORTANCE_LOW
                 );
-                channel.setDescription("Indica que o serviço de segundo plano do JARVIS está ativo.");
-                NotificationManager manager = getSystemService(NotificationManager.class);
-                if (manager != null) manager.createNotificationChannel(channel);
+                channel.setDescription("Indicador persistente enquanto o JARVIS aguarda a palavra de ativação.");
+                manager.createNotificationChannel(channel);
               }
             }
 
-            @Override
-            public int onStartCommand(Intent intent, int flags, int startId) {
-              Notification notification = new NotificationCompat.Builder(this, CHANNEL_ID)
+            private Notification statusNotification(String message) {
+              Intent open = getPackageManager().getLaunchIntentForPackage(getPackageName());
+              PendingIntent openPending = open == null ? null : PendingIntent.getActivity(
+                this, 1, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+              );
+              Intent stop = new Intent(this, AssistantBackgroundService.class).setAction(ACTION_STOP);
+              PendingIntent stopPending = PendingIntent.getService(
+                this, 2, stop, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+              );
+              NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setSmallIcon(getApplicationInfo().icon)
-                .setContentTitle("JARVIS está ativo")
-                .setContentText("Serviço de segundo plano habilitado. Toque em Parar no app para desativar.")
+                .setContentTitle("JARVIS · microfone ativo")
+                .setContentText(message)
                 .setOngoing(true)
                 .setCategory(NotificationCompat.CATEGORY_SERVICE)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
-                .build();
-              startForeground(NOTIFICATION_ID, notification);
-              return START_STICKY;
+                .addAction(0, "Parar escuta", stopPending);
+              if (openPending != null) builder.setContentIntent(openPending);
+              return builder.build();
             }
 
-            @Override
-            public void onDestroy() {
+            private void updateStatus(String message) {
+              NotificationManager manager = getSystemService(NotificationManager.class);
+              if (manager != null) manager.notify(NOTIFICATION_ID, statusNotification(message));
+            }
+
+            @Override public int onStartCommand(Intent intent, int flags, int startId) {
+              if (intent != null && ACTION_STOP.equals(intent.getAction())) {
+                stopSelf();
+                return START_NOT_STICKY;
+              }
+              if (running) return START_NOT_STICKY;
+              running = true;
+              Notification notification = statusNotification("Diga “JARVIS” para receber um aviso e abrir o assistente.");
+              if (Build.VERSION.SDK_INT >= 29) {
+                ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
+              } else {
+                startForeground(NOTIFICATION_ID, notification);
+              }
+              startRecognition();
+              return START_NOT_STICKY;
+            }
+
+            private void startRecognition() {
+              if (!running) return;
+              try {
+                if (recognizer == null) {
+                  recognizer = SpeechRecognizer.createSpeechRecognizer(this);
+                  recognizer.setRecognitionListener(new RecognitionListener() {
+                    @Override public void onReadyForSpeech(Bundle params) {}
+                    @Override public void onBeginningOfSpeech() {}
+                    @Override public void onRmsChanged(float rmsdB) {}
+                    @Override public void onBufferReceived(byte[] buffer) {}
+                    @Override public void onEndOfSpeech() {}
+                    @Override public void onError(int error) { scheduleRestart(error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY ? 1200 : 700); }
+                    @Override public void onResults(Bundle results) {
+                      inspectResults(results);
+                      scheduleRestart(450);
+                    }
+                    @Override public void onPartialResults(Bundle results) { inspectResults(results); }
+                    @Override public void onEvent(int eventType, Bundle params) {}
+                  });
+                }
+                Intent request = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                request.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR");
+                request.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "pt-BR");
+                request.putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false);
+                request.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                request.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+                request.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
+                recognizer.startListening(request);
+              } catch (SecurityException error) {
+                updateStatus("Permissão do microfone indisponível. Abra o app para reativar.");
+                stopSelf();
+              } catch (Exception error) {
+                scheduleRestart(1500);
+              }
+            }
+
+            private void inspectResults(Bundle bundle) {
+              if (bundle == null) return;
+              ArrayList<String> phrases = bundle.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+              if (phrases == null) return;
+              for (String phrase : phrases) {
+                String normalized = Normalizer.normalize(phrase == null ? "" : phrase, Normalizer.Form.NFD)
+                  .replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
+                if (normalized.matches("(?s).*\\bjarvis\\b.*")) {
+                  announceWakeWord();
+                  break;
+                }
+              }
+            }
+
+            private void announceWakeWord() {
+              long now = System.currentTimeMillis();
+              if (now - lastWakeAt < 15000) return;
+              lastWakeAt = now;
+              updateStatus("Palavra JARVIS detectada. Aguardando você abrir o assistente.");
+              Intent open = getPackageManager().getLaunchIntentForPackage(getPackageName());
+              if (open == null) return;
+              open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+              PendingIntent pending = PendingIntent.getActivity(
+                this, 3, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+              );
+              Notification alert = new NotificationCompat.Builder(this, CHANNEL_ID)
+                .setSmallIcon(getApplicationInfo().icon)
+                .setContentTitle("JARVIS ouviu você")
+                .setContentText("Toque aqui para abrir e falar com o assistente.")
+                .setContentIntent(pending)
+                .setAutoCancel(true)
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .build();
+              NotificationManager manager = getSystemService(NotificationManager.class);
+              if (manager != null) manager.notify(WAKE_NOTIFICATION_ID, alert);
+            }
+
+            private void scheduleRestart(long delay) {
+              if (!running) return;
+              handler.removeCallbacksAndMessages(null);
+              handler.postDelayed(() -> {
+                if (!running) return;
+                try { if (recognizer != null) recognizer.cancel(); } catch (Exception ignored) {}
+                startRecognition();
+              }, delay);
+            }
+
+            @Override public void onDestroy() {
+              running = false;
+              handler.removeCallbacksAndMessages(null);
+              if (recognizer != null) {
+                try { recognizer.cancel(); recognizer.destroy(); } catch (Exception ignored) {}
+                recognizer = null;
+              }
               stopForeground(true);
               super.onDestroy();
             }
 
-            @Override
-            public IBinder onBind(Intent intent) { return null; }
+            @Override public IBinder onBind(Intent intent) { return null; }
           }
           EOF
           MANIFEST="android/app/src/main/AndroidManifest.xml"
-          sed -i '/<uses-permission android:name="android.permission.INTERNET"/a\    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />' "$MANIFEST"
-          sed -i 's#</application>#    <service android:name=".AssistantBackgroundService" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-enabled JARVIS assistant availability notification" /></service>\n  </application>#' "$MANIFEST"
+          sed -i '/<uses-permission android:name="android.permission.INTERNET"/a\    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />' "$MANIFEST"
+          sed -i 's#</application>#    <service android:name=".AssistantBackgroundService" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="microphone" />\n  </application>#' "$MANIFEST"
 
       - name: Apply JARVIS launcher icon
         shell: bash
