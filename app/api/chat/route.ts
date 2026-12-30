@@ -24,7 +24,7 @@ function allowed(request: Request) {
     recentRequests.set(forwarded, { count: 1, resetAt: now + 60_000 });
     return true;
   }
-  if (current.count >= 12) return false;
+  if (current.count >= 30) return false;
   current.count += 1;
   return true;
 }
@@ -46,7 +46,7 @@ const basePrompt = `Você é JARVIS, um assistente de inteligência geral em por
 const missionPrompt = ` MODO MISSÃO: receba o pedido como um objetivo a concluir. Identifique o resultado, planeje etapas, execute as tarefas que as ferramentas realmente permitem e acompanhe o progresso. Use pesquisa e execução de código quando forem úteis. Não pergunte a cada etapa se já houver dados suficientes. Faça uma pergunta objetiva somente quando faltar informação essencial. Antes de ações externas sensíveis, apresente o que será feito e aguarde confirmação. Nunca simule cliques, instalações, controle de aparelho, envios ou alterações. Ao final, informe o que foi concluído, o que foi verificado e o que depende de permissão ou integração ausente.`;
 
 export async function POST(request: Request) {
-  if (!allowed(request)) return json({ error: "Muitas mensagens em pouco tempo. Aguarde um minuto e tente novamente." }, { status: 429 });
+  if (!allowed(request)) return json({ error: "Limite temporário do próprio JARVIS: muitas mensagens deste endereço. Aguarde um minuto e tente novamente." }, { status: 429 });
   const length = Number(request.headers.get("content-length") || 0);
   if (length > 100_000) return json({ error: "A mensagem excede o limite permitido." }, { status: 413 });
 
