@@ -1,7 +1,8 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { Accessibility, AudioLines, Bot, Camera, MessageSquareText, Mic, Plus, Scan, Send, SlidersHorizontal, Volume2, VolumeX } from "lucide-react";
+import { Accessibility, AudioLines, Camera, MessageSquareText, Mic, Plus, Scan, Send, SlidersHorizontal, VolumeX, X } from "lucide-react";
+import Orb3D from "../native/Orb3D";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 type RecognitionResult = { transcript: string };
@@ -56,6 +57,12 @@ export default function Home() {
   const [speakReplies, setSpeakReplies] = useState(true);
   const [notice, setNotice] = useState("");
   const [largeText, setLargeText] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [accent, setAccent] = useState("#258cff");
+  const [animations, setAnimations] = useState(true);
+  const [intensity, setIntensity] = useState(0.8);
+  useEffect(() => { try { const saved = JSON.parse(localStorage.getItem("jarvis-visual-v1") || "{}"); if (saved.accent) setAccent(saved.accent); if (typeof saved.animations === "boolean") setAnimations(saved.animations); if (typeof saved.intensity === "number") setIntensity(saved.intensity); } catch {} }, []);
+  useEffect(() => { try { localStorage.setItem("jarvis-visual-v1", JSON.stringify({ accent, animations, intensity })); } catch {} }, [accent, animations, intensity]);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<Recognition | null>(null);
@@ -115,15 +122,16 @@ export default function Home() {
   const greeting = new Date().getHours() < 12 ? "Bom dia" : new Date().getHours() < 18 ? "Boa tarde" : "Boa noite";
 
   return (
-    <main className={`ultron-shell ${largeText ? "large-text" : ""} ${busy ? "system-thinking" : ""} ${voiceOn ? "system-listening" : ""}`}>
+    <main className={`ultron-shell ${largeText ? "large-text" : ""} ${busy ? "system-thinking" : ""} ${voiceOn ? "system-listening" : ""}`} style={{ "--accent": accent } as React.CSSProperties}>
       <header className="ultron-header">
         <div className="ultron-brand"><span>J A R V I S</span><small><i /> Standalone</small></div>
         <nav className="ultron-actions" aria-label="Controles do JARVIS">
           <button aria-label="Aumentar texto" title="Acessibilidade" onClick={() => setLargeText(v => !v)}><Accessibility /></button>
           <button aria-label="Ir para conversa" title="Conversa" onClick={() => inputRef.current?.focus()}><MessageSquareText /></button>
-          <button aria-label="Alternar voz das respostas" title={speakReplies ? "Desativar voz" : "Ativar voz"} onClick={() => setSpeakReplies(v => !v)}>{speakReplies ? <SlidersHorizontal /> : <VolumeX />}</button>
+          <button aria-label="Personalizar JARVIS" title="Personalizar" onClick={() => setSettingsOpen(v => !v)}><SlidersHorizontal /></button>
         </nav>
       </header>
+      {settingsOpen && <section className="jarvis-settings" aria-label="Personalização"><div className="settings-head"><strong>PERSONALIZAR JARVIS</strong><button onClick={() => setSettingsOpen(false)} aria-label="Fechar"><X /></button></div><span className="settings-label">COR DO NÚCLEO</span><div className="settings-colors">{[["Azul","#258cff"],["Ciano","#31d7e8"],["Violeta","#9b7bff"],["Verde","#48d6a2"],["Vermelho","#ff555d"]].map(([name,value]) => <button key={value} className={accent===value?"selected":""} style={{"--swatch":value} as React.CSSProperties} onClick={() => setAccent(value)} aria-label={name} title={name} />)}</div><label className="settings-toggle"><span>Animação 3D</span><input type="checkbox" checked={animations} onChange={e => setAnimations(e.target.checked)} /></label><label className="settings-label" htmlFor="orb-intensity">INTENSIDADE DOS EFEITOS · {Math.round(intensity*100)}%</label><input id="orb-intensity" className="settings-range" type="range" min="0.2" max="1" step="0.1" value={intensity} onChange={e => setIntensity(Number(e.target.value))} /><label className="settings-toggle"><span>Texto ampliado</span><input type="checkbox" checked={largeText} onChange={e => setLargeText(e.target.checked)} /></label><label className="settings-toggle"><span>Voz das respostas</span><input type="checkbox" checked={speakReplies} onChange={e => setSpeakReplies(e.target.checked)} /></label></section>}
       <div className="system-ribbon"><span><i /> SISTEMA OPERACIONAL</span><span>J.A.R.V.I.S <b>07</b></span><span>SESSÃO LOCAL</span></div>
 
       <section className="ultron-stage command-deck">
@@ -132,31 +140,7 @@ export default function Home() {
           <>
             <button className="core-button" aria-label="Toque no núcleo para falar com JARVIS" onClick={toggleVoice}>
               <span className="core-ticks" />
-              <svg className="core-mesh" viewBox="0 0 400 400" aria-hidden="true">
-                <g className="mesh-lines">
-                  <path d="M48 145 C90 58 160 42 214 82 S330 84 350 164 S307 310 224 335 S65 302 48 222 S85 130 148 144 S264 223 329 178" />
-                  <path d="M72 95 C126 132 91 214 151 255 S251 352 300 276 S289 141 223 119 S107 177 90 246" />
-                  <path d="M112 55 C158 116 245 76 276 131 S250 229 318 259 S255 345 186 315 S115 251 57 277" />
-                  <path d="M54 190 C122 164 139 72 202 66 S260 143 345 112 M72 302 C135 270 176 329 224 292 S271 197 352 211" />
-                  <path d="M135 45 C112 112 174 135 151 190 S74 257 117 325 M277 55 C226 112 300 157 258 205 S185 277 236 350" />
-                  <path d="M46 235 C111 206 109 126 174 117 S266 161 286 219 S240 296 177 284 S93 236 64 168" />
-                  <path d="M86 82 C153 93 184 173 241 155 S296 89 330 145 S292 253 229 260 S132 218 86 282" />
-                  <path d="M63 157 C122 196 170 45 232 91 S272 183 341 191 M74 260 C140 222 182 349 246 304 S274 236 326 286" />
-                  <path d="M105 340 C146 275 96 219 145 174 S243 119 269 68 M313 74 C257 130 326 177 282 235 S190 267 164 337" />
-                  <path d="M48 188 C103 105 163 110 200 160 S268 247 351 232 M59 120 C122 164 117 286 192 302 S293 254 339 305" />
-                  <path d="M130 62 C176 102 119 153 184 196 S285 190 302 249 S230 329 178 292 S135 207 91 194" />
-                  <path d="M70 285 C112 319 153 243 206 251 S283 323 324 260 M88 110 C145 49 211 144 254 105 S306 78 335 125" />
-                </g>
-                <g className="mesh-fine">
-                  <path d="M54 170 Q155 30 260 112 T347 232 Q248 362 130 286 T54 170Z" />
-                  <path d="M78 250 Q145 75 270 95 T322 265 Q210 335 78 250Z" />
-                  <path d="M90 105 Q220 195 310 120 M65 225 Q180 155 338 275 M135 55 Q200 210 260 345 M320 70 Q190 170 85 330" />
-                </g>
-                <g className="mesh-nodes">
-                  <circle cx="93" cy="119" r="2"/><circle cx="147" cy="83" r="2"/><circle cx="282" cy="105" r="2"/><circle cx="329" cy="183" r="2"/><circle cx="285" cy="292" r="2"/><circle cx="164" cy="321" r="2"/><circle cx="72" cy="245" r="2"/><circle cx="213" cy="145" r="2"/>
-                </g>
-              </svg>
-              <span className="core-glow" /><span className="core-star" /><span className="core-particles" />
+              <Orb3D color={accent} intensity={intensity} animated={animations} />              <span className="core-glow" /><span className="core-star" /><span className="core-particles" />
             </button>
             <div className="tap-hint">{voiceOn ? "Canal de voz ativo · ouvindo" : "Toque no reator para iniciar uma sessão"}</div>
             <h1>{greeting}, operador.</h1>
@@ -165,7 +149,7 @@ export default function Home() {
         ) : (
           <>
           <button className="chat-core" aria-label="Falar com JARVIS" onClick={toggleVoice}>
-            <span className="chat-core-orbit" /><span className="chat-core-glow" /><span className="chat-core-star" />
+            <Orb3D color={accent} intensity={intensity} animated={animations} />
           </button>
           <section className="ultron-chat" aria-live="polite">
             <div className="chat-title"><span className="mini-live" /> SESSÃO JARVIS <button onClick={newChat}>Nova conversa</button></div>
