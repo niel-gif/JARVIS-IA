@@ -236,7 +236,7 @@ export default function Home() {
   const greeting = new Date().getHours() < 12 ? "Bom dia" : new Date().getHours() < 18 ? "Boa tarde" : "Boa noite";
 
   return (
-    <main className={`ultron-shell theme-${visualTheme} ${largeText ? "large-text" : ""} ${busy ? "system-thinking" : ""} ${voiceOn ? "system-listening" : ""}`} style={{ "--accent": accent } as React.CSSProperties}>
+    <main className={`ultron-shell confirmation-ui-ready theme-${visualTheme} ${largeText ? "large-text" : ""} ${busy ? "system-thinking" : ""} ${voiceOn ? "system-listening" : ""}`} style={{ "--accent": accent } as React.CSSProperties}>
       <header className="ultron-header">
         <div className="ultron-brand"><span>J A R V I S</span><small><i /> Standalone</small></div>
         <nav className="ultron-actions" aria-label="Controles do JARVIS">
