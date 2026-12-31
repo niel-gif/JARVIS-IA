@@ -16,17 +16,18 @@ export default function Orb3D({ color = "#258cff", intensity = 0.9, animated = t
       canvas.setAttribute("aria-hidden", "true");
       canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
       el.appendChild(canvas);
-      const neural = NeuralOrb.create(canvas, 32000);
+      // Mobile-safe ULTRON profile: lower grain count and render cadence.
+      const neural = NeuralOrb.create(canvas, 8000);
       if (neural) {
         const params = new OrbParams();
         let raf = 0;
         let last = performance.now();
         let elapsed = 0;
+        let lastRender = 0;
         const resize = () => {
-          const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
-          const w = Math.max(1, Math.floor(el.clientWidth * dpr));
-          const h = Math.max(1, Math.floor(el.clientHeight * dpr));
-          if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+          const dpr = Math.min(window.devicePixelRatio || 1, 0.85);
+          const side = Math.max(1, Math.floor(Math.min(el.clientWidth, el.clientHeight) * dpr));
+          if (canvas.width !== side || canvas.height !== side) { canvas.width = side; canvas.height = side; }
         };
         resize();
         const observer = new ResizeObserver(resize);
@@ -35,18 +36,22 @@ export default function Orb3D({ color = "#258cff", intensity = 0.9, animated = t
           const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
           last = now;
           if (animated) elapsed += dt;
-          const liveDt = animated ? dt : 0;
-          neural.render({
-            t: animated ? elapsed : 0,
-            dt: liveDt,
-            params: params.step("idle", liveDt),
-            stateAge: elapsed,
-            amp: 0,
-            listen: 0,
-            sinceWake: Infinity,
-            sinceDone: Infinity,
-            accent: "#ff2a1f",
-          });
+          // Cap GPU work to ~30 FPS on mobile; the animation remains continuous.
+          if (now - lastRender >= 1000 / 30) {
+            const liveDt = animated ? dt : 0;
+            neural.render({
+              t: animated ? elapsed : 0,
+              dt: liveDt,
+              params: params.step("idle", liveDt),
+              stateAge: elapsed,
+              amp: 0,
+              listen: 0,
+              sinceWake: Infinity,
+              sinceDone: Infinity,
+              accent: "#ff2a1f",
+            });
+            lastRender = now;
+          }
           raf = requestAnimationFrame(frame);
         };
         raf = requestAnimationFrame(frame);
