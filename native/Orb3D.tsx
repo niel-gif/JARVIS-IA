@@ -16,8 +16,14 @@ export default function Orb3D({ color = "#258cff", intensity = 0.9, animated = t
       canvas.setAttribute("aria-hidden", "true");
       canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
       el.appendChild(canvas);
-      // Mobile-safe ULTRON profile: lower grain count and render cadence.
-      const neural = NeuralOrb.create(canvas, 8000);
+      // Match OpenUltron's particle density while keeping a conservative
+      // GPU budget on mid-range Android phones (including 4 GB devices).
+      const dpr = Math.min(window.devicePixelRatio || 1, 0.85);
+      const side = Math.max(1, Math.floor(Math.min(el.clientWidth, el.clientHeight) * dpr));
+      const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4;
+      const grainBudget = memory <= 4 ? 14000 : memory <= 6 ? 19000 : 26000;
+      const grains = Math.min(grainBudget, Math.max(9000, Math.round(side * side * 0.24)));
+      const neural = NeuralOrb.create(canvas, grains);
       if (neural) {
         const params = new OrbParams();
         let raf = 0;
@@ -25,9 +31,9 @@ export default function Orb3D({ color = "#258cff", intensity = 0.9, animated = t
         let elapsed = 0;
         let lastRender = 0;
         const resize = () => {
-          const dpr = Math.min(window.devicePixelRatio || 1, 0.85);
-          const side = Math.max(1, Math.floor(Math.min(el.clientWidth, el.clientHeight) * dpr));
-          if (canvas.width !== side || canvas.height !== side) { canvas.width = side; canvas.height = side; }
+          const currentDpr = Math.min(window.devicePixelRatio || 1, 0.85);
+          const currentSide = Math.max(1, Math.floor(Math.min(el.clientWidth, el.clientHeight) * currentDpr));
+          if (canvas.width !== currentSide || canvas.height !== currentSide) { canvas.width = currentSide; canvas.height = currentSide; }
         };
         resize();
         const observer = new ResizeObserver(resize);
