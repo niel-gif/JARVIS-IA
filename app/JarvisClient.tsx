@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { App } from "@capacitor/app";
 
@@ -13,12 +13,10 @@ import { Haptics, ImpactStyle } from "@capacitor/haptics";
 import { SpeechRecognition } from "@capacitor-community/speech-recognition";
 import { TextToSpeech } from "@capacitor-community/text-to-speech";
 import { Accessibility, AudioLines, Camera, MessageSquareText, Mic, Plus, Scan, Send, SlidersHorizontal, Sparkles, X } from "lucide-react";
-import dynamic from "next/dynamic";
-
-const Orb3D = dynamic(() => import("../native/Orb3D"), {
-  ssr: false,
-  loading: () => <div className="orb-loading" aria-hidden="true" />,
-});
+const Orb3DRenderer = lazy(() => import("../native/Orb3D"));
+function Orb3D(props: { color?: string; intensity?: number; animated?: boolean; variant?: string }) {
+  return <Suspense fallback={<div className="orb-loading" aria-hidden="true" />}><Orb3DRenderer {...props} /></Suspense>;
+}
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 type RecognitionResult = { transcript: string };
