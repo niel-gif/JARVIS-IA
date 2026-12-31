@@ -46,6 +46,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -195,7 +196,7 @@ private fun AssistantScreen(onModeChanged: (Boolean) -> Unit, onListen: ((String
 
         Spacer(Modifier.height(8.dp))
         Box(Modifier.fillMaxWidth().weight(0.92f), contentAlignment = Alignment.Center) {
-            if (ultron) UltronNeuralCore(Modifier.fillMaxSize()) else JarvisReactor(Modifier.fillMaxSize())
+            AndroidView(\n                factory = { NativeOrbView(it, ultron) },\n                update = { it.setUltron(ultron) },\n                modifier = Modifier.fillMaxSize()\n            )
         }
         Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(5.dp).background(if (busy) Color(0xFFFFC45C) else accent, CircleShape))
