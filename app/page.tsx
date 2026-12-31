@@ -6,6 +6,8 @@ import { App } from "@capacitor/app";
 
 type BackgroundAssistantPlugin = { start(): Promise<void>; stop(): Promise<void>; };
 const BackgroundAssistant = registerPlugin<BackgroundAssistantPlugin>("BackgroundAssistant");
+type AppIconSwitcherPlugin = { setIcon(options: { theme: "classic" | "ultron" }): Promise<void> };
+const AppIconSwitcher = registerPlugin<AppIconSwitcherPlugin>("AppIconSwitcher");
 import { AppLauncher } from "@capacitor/app-launcher";
 import { Haptics, ImpactStyle } from "@capacitor/haptics";
 import { SpeechRecognition } from "@capacitor-community/speech-recognition";
@@ -79,7 +81,7 @@ export default function Home() {
   const [aiModel, setAiModel] = useState("");
   useEffect(() => { try { const saved = JSON.parse(localStorage.getItem("jarvis-visual-v1") || "{}"); if (saved.accent) setAccent(saved.accent); if (saved.orbStyle) setOrbStyle(saved.orbStyle); if (saved.visualTheme === "ultron" || saved.visualTheme === "classic") setVisualTheme(saved.visualTheme); if (typeof saved.animations === "boolean") setAnimations(saved.animations); if (typeof saved.intensity === "number") setIntensity(saved.intensity); } catch {} }, []);
   useEffect(() => { try { localStorage.setItem("jarvis-visual-v1", JSON.stringify({ accent, animations, intensity, orbStyle, visualTheme })); } catch {} }, [accent, animations, intensity, orbStyle]);
-  useEffect(() => { const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]'); const manifest = document.querySelector<HTMLLinkElement>('link[rel="manifest"]'); if (icon) icon.href = visualTheme === "ultron" ? "/icon-ultron.svg" : "/icon.svg"; if (manifest) manifest.href = visualTheme === "ultron" ? "/manifest-ultron.webmanifest" : "/manifest.webmanifest"; document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute("content", visualTheme === "ultron" ? "#130304" : "#050b13"); }, [visualTheme]);
+  useEffect(() => { const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]'); const manifest = document.querySelector<HTMLLinkElement>('link[rel="manifest"]'); if (icon) icon.href = visualTheme === "ultron" ? "/icon-ultron.svg" : "/icon.svg"; if (manifest) manifest.href = visualTheme === "ultron" ? "/manifest-ultron.webmanifest" : "/manifest.webmanifest"; document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute("content", visualTheme === "ultron" ? "#130304" : "#050b13"); if (Capacitor.isNativePlatform()) void AppIconSwitcher.setIcon({ theme: visualTheme }).catch(() => undefined); }, [visualTheme]);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<Recognition | null>(null);
