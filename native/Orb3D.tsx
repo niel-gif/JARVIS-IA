@@ -1,12 +1,65 @@
 "use client";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { NeuralOrb } from "./ultron/neuralOrb";
+import { OrbParams } from "./ultron/orbStates";
 
 export default function Orb3D({ color = "#258cff", intensity = 0.9, animated = true, variant = "reactor" }: { color?: string; intensity?: number; animated?: boolean; variant?: string }) {
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = host.current;
     if (!el) return;
+    // ULTRON uses the OpenUltron neural renderer (WebGL2 + additive glow).
+    // The classic JARVIS Three.js reactor remains untouched.
+    if (variant === "ultron") {
+      const canvas = document.createElement("canvas");
+      canvas.setAttribute("aria-hidden", "true");
+      canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
+      el.appendChild(canvas);
+      const neural = NeuralOrb.create(canvas, 32000);
+      if (neural) {
+        const params = new OrbParams();
+        let raf = 0;
+        let last = performance.now();
+        let elapsed = 0;
+        const resize = () => {
+          const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+          const w = Math.max(1, Math.floor(el.clientWidth * dpr));
+          const h = Math.max(1, Math.floor(el.clientHeight * dpr));
+          if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+        };
+        resize();
+        const observer = new ResizeObserver(resize);
+        observer.observe(el);
+        const frame = (now: number) => {
+          const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+          last = now;
+          if (animated) elapsed += dt;
+          const liveDt = animated ? dt : 0;
+          neural.render({
+            t: animated ? elapsed : 0,
+            dt: liveDt,
+            params: params.step("idle", liveDt),
+            stateAge: elapsed,
+            amp: 0,
+            listen: 0,
+            sinceWake: Infinity,
+            sinceDone: Infinity,
+            accent: "#ff2a1f",
+          });
+          raf = requestAnimationFrame(frame);
+        };
+        raf = requestAnimationFrame(frame);
+        return () => {
+          cancelAnimationFrame(raf);
+          observer.disconnect();
+          neural.dispose();
+          canvas.remove();
+        };
+      }
+      canvas.remove();
+      // Unsupported WebGL2 devices use the existing lightweight fallback.
+    }
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
