@@ -145,10 +145,30 @@ private fun AssistantScreen(onModeChanged: (Boolean) -> Unit, onListen: ((String
         if (granted) onListen({ recognized -> input = recognized; voiceStatus = null }, { message -> voiceStatus = message })
         else voiceStatus = "Permissão de microfone negada."
     }
-    var ultron by remember { mutableStateOf(false) }
+    var ultron by remember { mutableStateOf(prefs.getBoolean("ultron_mode", false)) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    val messages = remember { mutableStateListOf(ChatMessage("assistant", "Sistemas online. Como posso ajudar?")) }
+    val messages = remember {
+        val restored = runCatching {
+            val stored = JSONArray(prefs.getString("chat_history", "[]") ?: "[]")
+            (0 until stored.length()).mapNotNull { index ->
+                val item = stored.optJSONObject(index) ?: return@mapNotNull null
+                val role = item.optString("role")
+                val content = item.optString("content")
+                if ((role == "user" || role == "assistant") && content.isNotBlank()) ChatMessage(role, content) else null
+            }
+        }.getOrDefault(emptyList())
+        mutableStateListOf<ChatMessage>().apply {
+            if (restored.isEmpty()) add(ChatMessage("assistant", "Sistemas online. Como posso ajudar?"))
+            else addAll(restored.takeLast(60))
+        }
+    }
+    LaunchedEffect(messages.size) {
+        val saved = JSONArray()
+        messages.takeLast(60).forEach { saved.put(JSONObject().put("role", it.role).put("content", it.content)) }
+        prefs.edit().putString("chat_history", saved.toString()).apply()
+    }
+    LaunchedEffect(ultron) { prefs.edit().putBoolean("ultron_mode", ultron).apply() }
     val scope = rememberCoroutineScope()
     val accent = if (ultron) Red else Blue
     val modeName = if (ultron) "ULTRON" else "J.A.R.V.I.S"
