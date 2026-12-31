@@ -234,6 +234,7 @@ export default function Home() {
   }
 
   const greeting = new Date().getHours() < 12 ? "Bom dia" : new Date().getHours() < 18 ? "Boa tarde" : "Boa noite";
+  // Custom authorization dialogs are rendered in the app shell.
 
   return (
     <main className={`ultron-shell confirmation-ui-ready theme-${visualTheme} ${largeText ? "large-text" : ""} ${busy ? "system-thinking" : ""} ${voiceOn ? "system-listening" : ""}`} style={{ "--accent": accent } as React.CSSProperties}>
