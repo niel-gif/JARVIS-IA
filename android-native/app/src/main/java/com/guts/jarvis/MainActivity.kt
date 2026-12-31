@@ -1,6 +1,18 @@
 package com.guts.jarvis
 
 import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.speech.RecognitionListener
+import android.speech.tts.TextToSpeech
+import android.Manifest
+import android.content.pm.PackageManager as AndroidPackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import java.util.Locale
 import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -16,6 +28,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
@@ -45,12 +60,62 @@ private val Red = Color(0xFFFF493F)
 private val Muted = Color(0xFF8298AD)
 
 class MainActivity : ComponentActivity() {
+    private var speechRecognizer: SpeechRecognizer? = null
+    private var textToSpeech: TextToSpeech? = null
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = android.graphics.Color.rgb(3, 8, 18)
         window.navigationBarColor = android.graphics.Color.rgb(3, 8, 18)
         window.decorView.systemUiVisibility = 0
-        setContent { MaterialTheme { AssistantScreen(::updateLauncherIcon) } }
+        textToSpeech = TextToSpeech(this) { status ->
+            if (status == TextToSpeech.SUCCESS) textToSpeech?.language = Locale("pt", "BR")
+        }
+        setContent { MaterialTheme { AssistantScreen(::updateLauncherIcon, ::startListening, ::speak) } }
+    }
+
+    private fun speak(text: String) {
+        textToSpeech?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "jarvis-response")
+    }
+
+    private fun startListening(onResult: (String) -> Unit, onError: (String) -> Unit) {
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            onError("Reconhecimento de voz não disponível neste Android.")
+            return
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != AndroidPackageManager.PERMISSION_GRANTED) {
+            onError("Permissão de microfone necessária. Autorize nas configurações do Android.")
+            return
+        }
+        speechRecognizer?.destroy()
+        speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this).also { recognizer ->
+            recognizer.setRecognitionListener(object : RecognitionListener {
+                override fun onReadyForSpeech(params: Bundle?) {}
+                override fun onBeginningOfSpeech() {}
+                override fun onRmsChanged(rmsdB: Float) {}
+                override fun onBufferReceived(buffer: ByteArray?) {}
+                override fun onEndOfSpeech() {}
+                override fun onError(error: Int) { onError("Não consegui reconhecer a fala. Tente novamente.") }
+                override fun onResults(results: Bundle?) {
+                    val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+                    if (!text.isNullOrBlank()) onResult(text) else onError("Nenhuma fala reconhecida.")
+                }
+                override fun onPartialResults(partialResults: Bundle?) {}
+                override fun onEvent(eventType: Int, params: Bundle?) {}
+            })
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR")
+                putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+            }
+            recognizer.startListening(intent)
+        }
+    }
+
+    override fun onDestroy() {
+        speechRecognizer?.destroy()
+        textToSpeech?.stop()
+        textToSpeech?.shutdown()
+        super.onDestroy()
     }
 
     private fun updateLauncherIcon(ultron: Boolean) {
@@ -65,7 +130,18 @@ class MainActivity : ComponentActivity() {
 private data class ChatMessage(val role: String, val content: String)
 
 @Composable
-private fun AssistantScreen(onModeChanged: (Boolean) -> Unit) {
+private fun AssistantScreen(onModeChanged: (Boolean) -> Unit, onListen: ((String) -> Unit, (String) -> Unit) -> Unit, onSpeak: (String) -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val prefs = remember { context.getSharedPreferences("jarvis_native", Context.MODE_PRIVATE) }
+    var provider by remember { mutableStateOf(prefs.getString("provider", "groq") ?: "groq") }
+    var apiKey by remember { mutableStateOf(prefs.getString("api_key", "") ?: "") }
+    var model by remember { mutableStateOf(prefs.getString("model", "") ?: "") }
+    var showSettings by remember { mutableStateOf(false) }
+    var voiceStatus by remember { mutableStateOf<String?>(null) }
+    val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) onListen({ recognized -> input = recognized; voiceStatus = null }, { message -> voiceStatus = message })
+        else voiceStatus = "Permissão de microfone negada."
+    }
     var ultron by remember { mutableStateOf(false) }
     var input by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
@@ -84,8 +160,11 @@ private fun AssistantScreen(onModeChanged: (Boolean) -> Unit) {
                 Text(if (ultron) "ULTRON" else "J.A.R.V.I.S", color = accent, fontSize = 23.sp, fontWeight = FontWeight.Black, letterSpacing = if (ultron) 4.sp else 3.sp)
                 Text(if (ultron) "REDE NEURAL AUTÔNOMA" else "SISTEMA DE ASSISTÊNCIA PESSOAL", color = Muted, fontSize = 8.sp, letterSpacing = 1.45.sp)
             }
-            TextButton(onClick = { ultron = !ultron; onModeChanged(ultron) }) {
-                Text(if (ultron) "JARVIS  ↗" else "ULTRON  ↗", color = accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = { showSettings = true }) { Text("⚙", color = accent, fontSize = 17.sp) }
+                TextButton(onClick = { ultron = !ultron; onModeChanged(ultron) }) {
+                    Text(if (ultron) "JARVIS  ↗" else "ULTRON  ↗", color = accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                }
             }
         }
 
@@ -145,6 +224,11 @@ private fun AssistantScreen(onModeChanged: (Boolean) -> Unit) {
                 cursorBrush = Brush.linearGradient(listOf(accent, Color.White)),
                 decorationBox = { inner -> if (input.isEmpty()) Text("Transmitir mensagem...", color = Muted, fontSize = 13.sp); inner() }
             )
+            TextButton(onClick = {
+                if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == AndroidPackageManager.PERMISSION_GRANTED) {
+                    onListen({ recognized -> input = recognized; voiceStatus = null }, { message -> voiceStatus = message })
+                } else micPermission.launch(Manifest.permission.RECORD_AUDIO)
+            }) { Text("🎙", color = accent, fontSize = 17.sp) }
             TextButton(enabled = input.isNotBlank() && !busy, onClick = {
                 val prompt = input.trim()
                 input = ""
@@ -153,8 +237,9 @@ private fun AssistantScreen(onModeChanged: (Boolean) -> Unit) {
                 error = null
                 scope.launch {
                     try {
-                        val reply = askAssistant(messages.toList().takeLast(20))
+                        val reply = askAssistant(messages.toList().takeLast(20), provider, apiKey, model)
                         messages.add(ChatMessage("assistant", reply))
+                        onSpeak(reply)
                     } catch (e: Exception) {
                         error = e.message ?: "Falha ao conectar ao serviço de IA."
                     } finally { busy = false }
@@ -163,7 +248,37 @@ private fun AssistantScreen(onModeChanged: (Boolean) -> Unit) {
                 Text(if (busy) "..." else "ENVIAR", color = accent, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = .6.sp)
             }
         }
-        Text("IA conectada pela internet  •  Interface executada no Android", color = Muted.copy(alpha = .7f), fontSize = 8.sp, modifier = Modifier.padding(top = 7.dp, start = 2.dp))
+        if (voiceStatus != null) Text(voiceStatus!!, color = Color(0xFFFFB36B), fontSize = 9.sp, modifier = Modifier.padding(top = 4.dp))
+        Text("IA online • voz nativa • interface Android", color = Muted.copy(alpha = .7f), fontSize = 8.sp, modifier = Modifier.padding(top = 7.dp, start = 2.dp))
+        if (showSettings) {
+            AlertDialog(
+                onDismissRequest = { showSettings = false },
+                title = { Text("CONFIGURAÇÕES DE IA", color = accent) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Text("Provedor", color = Muted, fontSize = 11.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.fillMaxWidth()) {
+                            listOf("groq", "openai", "gemini", "openrouter", "gateway").forEach { item ->
+                                TextButton(onClick = { provider = item }) {
+                                    Text(if (provider == item) "● $item" else item, color = if (provider == item) accent else Muted, fontSize = 9.sp)
+                                }
+                            }
+                        }
+                        OutlinedTextField(value = apiKey, onValueChange = { apiKey = it }, label = { Text("API key (opcional para Groq configurado no servidor)") }, singleLine = true)
+                        OutlinedTextField(value = model, onValueChange = { model = it }, label = { Text("Modelo (opcional)") }, singleLine = true)
+                        Text("A chave fica no armazenamento privado deste app e é enviada ao provedor escolhido pelo servidor JARVIS. Não compartilhe sua chave.", color = Muted, fontSize = 10.sp)
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        prefs.edit().putString("provider", provider).putString("api_key", apiKey.trim()).putString("model", model.trim()).apply()
+                        showSettings = false
+                    }) { Text("SALVAR", color = accent) }
+                },
+                dismissButton = { TextButton(onClick = { showSettings = false }) { Text("CANCELAR") } },
+                containerColor = Panel
+            )
+        }
     }
 }
 
@@ -246,7 +361,7 @@ private fun UltronNeuralCore(modifier: Modifier = Modifier) {
     }
 }
 
-private suspend fun askAssistant(history: List<ChatMessage>): String = withContext(Dispatchers.IO) {
+private suspend fun askAssistant(history: List<ChatMessage>, provider: String, apiKey: String, model: String): String = withContext(Dispatchers.IO) {
     val connection = (URL("https://jarvis-ia-guts-cd80.vercel.app/api/chat").openConnection() as HttpURLConnection).apply {
         requestMethod = "POST"
         connectTimeout = 15000
@@ -259,7 +374,7 @@ private suspend fun askAssistant(history: List<ChatMessage>): String = withConte
         history.filter { it.role == "user" || it.role == "assistant" }.forEach {
             array.put(JSONObject().put("role", it.role).put("content", it.content))
         }
-        val body = JSONObject().put("messages", array).put("mode", "chat").put("provider", "groq")
+        val body = JSONObject().put("messages", array).put("mode", "chat").put("provider", provider).put("apiKey", apiKey).put("model", model)
         connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
         val code = connection.responseCode
         val stream = if (code in 200..299) connection.inputStream else connection.errorStream
