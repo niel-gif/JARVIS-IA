@@ -1,5 +1,7 @@
 package com.guts.jarvis
 
+import android.content.ComponentName
+import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -42,14 +44,30 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = android.graphics.Color.rgb(3, 9, 20)
         window.navigationBarColor = android.graphics.Color.rgb(3, 9, 20)
-        setContent { MaterialTheme { JarvisNativeScreen() } }
+        setContent { MaterialTheme { JarvisNativeScreen(onModeChanged = ::updateLauncherIcon) } }
+    }
+
+    private fun updateLauncherIcon(ultron: Boolean) {
+        val pm = packageManager
+        val jarvis = ComponentName(this, "$packageName.JarvisLauncher")
+        val ultronAlias = ComponentName(this, "$packageName.UltronLauncher")
+        pm.setComponentEnabledSetting(
+            if (ultron) ultronAlias else jarvis,
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+            PackageManager.DONT_KILL_APP
+        )
+        pm.setComponentEnabledSetting(
+            if (ultron) jarvis else ultronAlias,
+            PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+            PackageManager.DONT_KILL_APP
+        )
     }
 }
 
 private data class ChatMessage(val role: String, val content: String)
 
 @Composable
-private fun JarvisNativeScreen() {
+private fun JarvisNativeScreen(onModeChanged: (Boolean) -> Unit) {
     var ultron by remember { mutableStateOf(false) }
     var input by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
@@ -64,7 +82,7 @@ private fun JarvisNativeScreen() {
                 Text(if (ultron) "U L T R O N" else "J.A.R.V.I.S", color = accent, fontSize = 20.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
                 Text("ASSISTENTE PESSOAL • NATIVO", color = Color(0xFF8299B2), fontSize = 9.sp, letterSpacing = 1.8.sp)
             }
-            TextButton(onClick = { ultron = !ultron }) { Text(if (ultron) "IR PARA JARVIS" else "IR PARA ULTRON", color = accent, fontSize = 10.sp) }
+            TextButton(onClick = { ultron = !ultron; onModeChanged(ultron) }) { Text(if (ultron) "IR PARA JARVIS" else "IR PARA ULTRON", color = accent, fontSize = 10.sp) }
         }
         Spacer(Modifier.height(10.dp))
         Box(Modifier.fillMaxWidth().weight(0.9f), contentAlignment = Alignment.Center) { NativeOrb(ultron, Modifier.fillMaxSize(0.94f)) }
