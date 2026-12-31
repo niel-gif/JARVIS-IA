@@ -5,7 +5,8 @@ export const metadata: Metadata = {
   title: "JARVIS IA",
   description: "Seu assistente inteligente, em qualquer dispositivo.",
   applicationName: "JARVIS IA",
-  manifest: "/manifest.webmanifest"
+  manifest: "/manifest.webmanifest",
+  icons: { icon: "/icon.svg", apple: "/icon.svg" }
 };
 
 export const viewport: Viewport = {
