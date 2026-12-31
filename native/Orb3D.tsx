@@ -73,9 +73,9 @@ export default function Orb3D({ color = "#258cff", intensity = 0.9, animated = t
             float pulse = 0.88 + 0.12*sin(uTime*1.8);
             vec3 deepBlue = uColor * (0.10 + cloud*0.34);
             vec3 energy = uColor * filaments * 0.52;
-            vec3 edge = vec3(0.42,0.76,1.0) * rim * 0.45;
+            vec3 edge = mix(uColor, vec3(1.0), 0.42) * rim * 0.45;
             vec3 base = deepBlue + energy + edge;
-            base += vec3(0.12,0.38,0.72) * cloud * cloud * 0.32;
+            base += mix(uColor, vec3(1.0), 0.16) * cloud * cloud * 0.32;
             gl_FragColor = vec4(base * pulse * uPower, 0.58 + rim*0.22 + filaments*0.12);
           }`,
         transparent: true,
@@ -107,7 +107,7 @@ export default function Orb3D({ color = "#258cff", intensity = 0.9, animated = t
     const particleGeometry = new THREE.BufferGeometry();
     particleGeometry.setAttribute("position", new THREE.BufferAttribute(particlePositions,3));
     const particles = new THREE.Points(particleGeometry, new THREE.PointsMaterial({
-      color: blue.clone().lerp(new THREE.Color("#d9f5ff"),0.45),
+      color: blue.clone().lerp(new THREE.Color("#ffffff"),0.45),
       size: 0.012, transparent: true, opacity: 0.52*intensity,
       blending: THREE.AdditiveBlending, depthWrite: false
     }));
