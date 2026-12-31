@@ -22,6 +22,122 @@ export default function Orb3D({ color = "#258cff", intensity = 0.9, animated = t
     scene.add(root);
     const blue = new THREE.Color(color);
 
+    // ULTRON-only reactor: an organic golden particle shell with a strong atmospheric glow.
+    // The classic JARVIS path below remains unchanged.
+    if (variant === "ultron") {
+      const gold = new THREE.Color("#ffae18");
+      const count = 14500;
+      const positions = new Float32Array(count * 3);
+      const seeds = new Float32Array(count * 2);
+      const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+      for (let i = 0; i < count; i++) {
+        const y = 1 - (i / (count - 1)) * 2;
+        const radius = Math.sqrt(1 - y * y);
+        const angle = goldenAngle * i;
+        positions.set([Math.cos(angle) * radius, y, Math.sin(angle) * radius], i * 3);
+        seeds.set([Math.random() * Math.PI * 2, Math.random()], i * 2);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      geo.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 2));
+      const material = new THREE.ShaderMaterial({
+        uniforms: { uTime: { value: 0 }, uColor: { value: gold }, uPower: { value: Math.max(0.8, intensity) } },
+        vertexShader: `
+          uniform float uTime;
+          attribute vec2 aSeed;
+          varying float vLight;
+          void main() {
+            vec3 n = normalize(position);
+            float a = atan(n.z, n.x);
+            float w1 = sin(a * 18.0 + n.y * 22.0 + uTime * 0.9 + aSeed.x);
+            float w2 = cos(a * 29.0 - n.y * 17.0 - uTime * 0.68 + aSeed.y * 6.283);
+            float w3 = sin(n.y * 39.0 + uTime * 0.52 + aSeed.x * 2.0);
+            float ridge = pow(max(0.0, w1 * 0.52 + w2 * 0.32 + w3 * 0.16), 2.0);
+            float breathing = 0.045 * sin(uTime * 1.15);
+            vec3 p = n * (1.17 + 0.13*w1 + 0.075*w2 + 0.045*w3 + breathing);
+            vec4 mv = modelViewMatrix * vec4(p, 1.0);
+            gl_Position = projectionMatrix * mv;
+            gl_PointSize = (1.7 + ridge * 3.6) * (3.5 / max(1.0, -mv.z));
+            vLight = 0.32 + ridge * 1.2;
+          }`,
+        fragmentShader: `
+          uniform vec3 uColor;
+          uniform float uPower;
+          varying float vLight;
+          void main() {
+            float d = length(gl_PointCoord - 0.5);
+            if (d > 0.5) discard;
+            float glow = exp(-d * 8.0);
+            vec3 hot = mix(uColor, vec3(1.0, 0.88, 0.48), clamp(vLight * 0.38, 0.0, 0.72));
+            gl_FragColor = vec4(hot * vLight * uPower * 1.65, glow * 0.9);
+          }`,
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+      });
+      const shell = new THREE.Points(geo, material);
+      root.add(shell);
+
+      const dustCount = 950;
+      const dustPos = new Float32Array(dustCount * 3);
+      for (let i = 0; i < dustCount; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const z = Math.random() * 2 - 1;
+        const r = 1.42 + Math.random() * 0.72;
+        const planar = Math.sqrt(1 - z*z);
+        dustPos.set([Math.cos(a)*planar*r, z*r, Math.sin(a)*planar*r], i*3);
+      }
+      const dustGeo = new THREE.BufferGeometry();
+      dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
+      const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
+        color: gold, size: 0.018, transparent: true, opacity: 0.72,
+        blending: THREE.AdditiveBlending, depthWrite: false
+      }));
+      root.add(dust);
+
+      const halo = new THREE.Mesh(
+        new THREE.SphereGeometry(1.22, 48, 48),
+        new THREE.ShaderMaterial({
+          uniforms: { uColor: { value: gold } },
+          vertexShader: `varying vec3 vN; void main(){ vN=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+          fragmentShader: `uniform vec3 uColor; varying vec3 vN; void main(){ float rim=pow(1.0-abs(dot(normalize(vN),vec3(0.0,0.0,1.0))),2.2); gl_FragColor=vec4(uColor, rim*0.22); }`,
+          transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide
+        })
+      );
+      root.add(halo);
+
+      const resize = () => {
+        const w = Math.max(1, el.clientWidth), h = Math.max(1, el.clientHeight);
+        renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+      };
+      resize();
+      const observer = new ResizeObserver(resize); observer.observe(el);
+      let raf = 0;
+      const frame = () => {
+        const t = performance.now() * 0.001;
+        material.uniforms.uTime.value = t;
+        if (animated) {
+          root.rotation.y = t * 0.13;
+          root.rotation.x = Math.sin(t * 0.27) * 0.11;
+          root.rotation.z = Math.sin(t * 0.19) * 0.06;
+          dust.rotation.y = -t * 0.035;
+          dust.rotation.x = Math.sin(t * 0.2) * 0.04;
+        }
+        renderer.render(scene, camera);
+        raf = requestAnimationFrame(frame);
+      };
+      frame();
+      return () => {
+        cancelAnimationFrame(raf); observer.disconnect();
+        scene.traverse(o => {
+          if (o instanceof THREE.Mesh || o instanceof THREE.Points || o instanceof THREE.Line) {
+            o.geometry.dispose();
+            const m = o.material;
+            if (Array.isArray(m)) m.forEach(x => x.dispose()); else m.dispose();
+          }
+        });
+        renderer.dispose(); renderer.domElement.remove();
+      };
+    }
+
     // Smooth plasma heart with animated Fresnel-like illumination.
     const uniforms = { uTime: { value: 0 }, uColor: { value: blue }, uPower: { value: intensity } };
     const heart = new THREE.Mesh(
