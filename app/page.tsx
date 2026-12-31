@@ -80,7 +80,7 @@ export default function Home() {
   const [aiApiKey, setAiApiKey] = useState("");
   const [aiModel, setAiModel] = useState("");
   useEffect(() => { try { const saved = JSON.parse(localStorage.getItem("jarvis-visual-v1") || "{}"); if (saved.accent) setAccent(saved.accent); if (saved.orbStyle) setOrbStyle(saved.orbStyle); if (saved.visualTheme === "ultron" || saved.visualTheme === "classic") setVisualTheme(saved.visualTheme); if (typeof saved.animations === "boolean") setAnimations(saved.animations); if (typeof saved.intensity === "number") setIntensity(saved.intensity); } catch {} }, []);
-  useEffect(() => { try { localStorage.setItem("jarvis-visual-v1", JSON.stringify({ accent, animations, intensity, orbStyle, visualTheme })); } catch {} }, [accent, animations, intensity, orbStyle]);
+  useEffect(() => { try { localStorage.setItem("jarvis-visual-v1", JSON.stringify({ accent, animations, intensity, orbStyle, visualTheme })); } catch {} }, [accent, animations, intensity, orbStyle, visualTheme]);
   useEffect(() => { const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]'); const manifest = document.querySelector<HTMLLinkElement>('link[rel="manifest"]'); if (icon) icon.href = visualTheme === "ultron" ? "/icon-ultron.svg" : "/icon.svg"; if (manifest) manifest.href = visualTheme === "ultron" ? "/manifest-ultron.webmanifest" : "/manifest.webmanifest"; document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute("content", visualTheme === "ultron" ? "#130304" : "#050b13"); if (Capacitor.isNativePlatform()) void AppIconSwitcher.setIcon({ theme: visualTheme }).catch(() => undefined); }, [visualTheme]);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -244,7 +244,7 @@ export default function Home() {
         {messages.length === 0 ? (
           <>
             <button className="core-button" aria-label="Toque no núcleo para falar com JARVIS" onClick={toggleVoice}>
-              <Orb3D color={accent} intensity={intensity} animated={animations} variant={orbStyle} />
+              <Orb3D color={accent} intensity={intensity} animated={animations} variant={visualTheme === "ultron" ? "ultron" : orbStyle} />
             </button>
             <div className="tap-hint">{voiceOn ? "Canal de voz ativo · ouvindo" : missionMode ? "Modo Missão ativo · descreva seu objetivo" : "Toque no reator para iniciar uma sessão"}</div>
             <h1>{greeting}, operador.</h1>
