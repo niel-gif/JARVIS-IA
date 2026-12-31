@@ -212,7 +212,7 @@ private fun UltronNeuralCore(modifier: Modifier = Modifier) {
         drawCircle(Brush.radialGradient(listOf(Red.copy(alpha = .28f), Color(0xFF7D111B).copy(alpha = .12f), Color.Transparent), c, r * 2.35f), r * 2.35f, c)
         val nodes = (0 until 42).map { i ->
             val angle = Math.toRadians(i * 137.5 + rotation * (if (i % 2 == 0) .35 else -.22))
-            val radius = r * (.85 + (i % 7) * .19)
+            val radius = r * (.85f + (i % 7) * .19f)
             Offset(c.x + cos(angle).toFloat() * radius, c.y + sin(angle).toFloat() * radius * .88f)
         }
         for (i in nodes.indices) {
