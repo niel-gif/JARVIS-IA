@@ -138,12 +138,12 @@ private fun AssistantScreen(onModeChanged: (Boolean) -> Unit, onListen: ((String
     var model by remember { mutableStateOf(prefs.getString("model", "") ?: "") }
     var showSettings by remember { mutableStateOf(false) }
     var voiceStatus by remember { mutableStateOf<String?>(null) }
+    var input by remember { mutableStateOf("") }
     val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) onListen({ recognized -> input = recognized; voiceStatus = null }, { message -> voiceStatus = message })
         else voiceStatus = "Permissão de microfone negada."
     }
     var ultron by remember { mutableStateOf(false) }
-    var input by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val messages = remember { mutableStateListOf(ChatMessage("assistant", "Sistemas online. Como posso ajudar?")) }
