@@ -253,7 +253,7 @@ export default function Home() {
         ) : (
           <>
           <button className="chat-core" aria-label="Falar com JARVIS" onClick={toggleVoice}>
-            <Orb3D color={accent} intensity={intensity} animated={animations} variant={orbStyle} />
+            <Orb3D color={accent} intensity={intensity} animated={animations} variant={visualTheme === "ultron" ? "ultron" : orbStyle} />
           </button>
           <section className="ultron-chat" aria-live="polite">
             <div className="chat-title"><span className="mini-live" /> {missionMode ? "SESSÃO DE MISSÃO" : "SESSÃO JARVIS"} <button onClick={newChat}>Nova conversa</button></div>
