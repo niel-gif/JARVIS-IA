@@ -468,3 +468,32 @@ button:focus-visible,input:focus-visible{outline:2px solid #69b2ff;outline-offse
 @keyframes confirmOrbit{to{transform:rotate(360deg)}}
 @media(max-width:420px){.jarvis-confirm-panel{padding:23px 18px 16px;border-radius:19px}.jarvis-confirm-panel h2{font-size:19px}.confirm-detail{font-size:10.5px}}
 @media(prefers-reduced-motion:reduce){.jarvis-confirm-backdrop,.jarvis-confirm-panel,.confirm-orbit{animation:none}}
+
+
+/* Visual balance pass — clean holographic JARVIS and crimson ULTRON */
+.command-deck{align-items:center;gap:0;padding:clamp(8px,2vh,20px) 0 4px}
+.command-deck .core-button{width:min(88vw,410px);height:min(88vw,410px);max-width:min(52vh,410px);max-height:min(52vh,410px);min-width:0;min-height:0;flex:0 0 auto}
+.jarvis-orb3d{filter:drop-shadow(0 0 20px color-mix(in srgb,var(--accent) 34%,transparent)) drop-shadow(0 0 48px color-mix(in srgb,var(--accent) 20%,transparent))}
+.jarvis-orb3d canvas{filter:drop-shadow(0 0 9px color-mix(in srgb,var(--accent) 45%,transparent)) drop-shadow(0 0 24px color-mix(in srgb,var(--accent) 22%,transparent))}
+.theme-classic .ultron-shell,.theme-classic.ultron-shell{background:radial-gradient(ellipse at 50% 46%,rgba(0,94,210,.13),transparent 43%),radial-gradient(ellipse at 50% 80%,rgba(0,55,130,.12),transparent 48%),#020712}
+.theme-classic .orb3d-halo{inset:9%;background:radial-gradient(circle,rgba(38,140,255,.23) 0%,rgba(25,112,235,.12) 35%,transparent 72%);filter:blur(30px)}
+.theme-ultron .ultron-shell,.theme-ultron.ultron-shell{background:radial-gradient(ellipse at 50% 45%,rgba(130,8,20,.19),transparent 43%),radial-gradient(ellipse at 50% 82%,rgba(75,5,12,.15),transparent 52%),#080305!important}
+.theme-ultron .jarvis-orb3d{filter:drop-shadow(0 0 22px rgba(255,42,52,.38)) drop-shadow(0 0 54px rgba(175,12,24,.22))}
+.theme-ultron .jarvis-orb3d canvas{filter:brightness(1.12) saturate(1.12) drop-shadow(0 0 12px rgba(255,55,65,.62)) drop-shadow(0 0 34px rgba(180,12,25,.34))}
+.theme-ultron .orb3d-halo{inset:7%;background:radial-gradient(circle,rgba(255,48,58,.28) 0%,rgba(190,18,30,.16) 34%,rgba(100,8,18,.07) 54%,transparent 72%);filter:blur(34px);opacity:1}
+.theme-ultron .core-button{filter:drop-shadow(0 0 38px rgba(255,35,48,.24)) drop-shadow(0 0 76px rgba(150,8,20,.15))}
+.command-deck .tap-hint{margin-top:clamp(5px,1.5vh,12px);font-size:clamp(9px,2.2vw,11px);letter-spacing:1.45px}
+.command-deck h1{margin-top:clamp(8px,1.7vh,14px);font-size:clamp(31px,7.5vw,46px);line-height:1.12}
+.command-deck .deck-subtitle{margin-top:8px;max-width:90%;text-align:center;line-height:1.5;font-size:clamp(12px,3vw,15px)}
+@media(max-width:520px){
+ .command-deck{padding-top:4px}
+ .command-deck .core-button{width:min(84vw,360px);height:min(84vw,360px);max-width:46vh;max-height:46vh}
+ .ultron-header{margin-bottom:7px}
+ .ultron-shortcuts{margin-top:4px}
+}
+@media(max-height:720px){
+ .command-deck .core-button{width:min(78vw,340px);height:min(78vw,340px);max-width:42vh;max-height:42vh}
+ .command-deck .tap-hint{margin-top:4px}
+ .command-deck h1{margin-top:7px}
+}
+@media(prefers-reduced-motion:reduce){.jarvis-orb3d,.orb3d-halo{animation:none}}
