@@ -196,7 +196,11 @@ private fun AssistantScreen(onModeChanged: (Boolean) -> Unit, onListen: ((String
 
         Spacer(Modifier.height(8.dp))
         Box(Modifier.fillMaxWidth().weight(0.92f), contentAlignment = Alignment.Center) {
-            AndroidView(\n                factory = { NativeOrbView(it, ultron) },\n                update = { it.setUltron(ultron) },\n                modifier = Modifier.fillMaxSize()\n            )
+            AndroidView(
+                factory = { NativeOrbView(it, ultron) },
+                update = { it.setUltron(ultron) },
+                modifier = Modifier.fillMaxSize()
+            )
         }
         Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(5.dp).background(if (busy) Color(0xFFFFC45C) else accent, CircleShape))
