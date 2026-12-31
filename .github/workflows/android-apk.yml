@@ -82,7 +82,40 @@ jobs:
           public class MainActivity extends BridgeActivity {
             @Override public void onCreate(android.os.Bundle savedInstanceState) {
               registerPlugin(BackgroundAssistantPlugin.class);
+              registerPlugin(AppIconSwitcherPlugin.class);
               super.onCreate(savedInstanceState);
+            }
+          }
+          EOF
+          cat > "$JAVA_DIR/AppIconSwitcherPlugin.java" <<'EOF'
+          package com.guts.jarvis;
+          import android.content.ComponentName;
+          import android.content.pm.PackageManager;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          @CapacitorPlugin(name = "AppIconSwitcher")
+          public class AppIconSwitcherPlugin extends Plugin {
+            @PluginMethod
+            public void setIcon(PluginCall call) {
+              String theme = call.getString("theme", "classic");
+              if (!"classic".equals(theme) && !"ultron".equals(theme)) {
+                call.reject("Tema de ícone inválido.");
+                return;
+              }
+              PackageManager pm = getContext().getPackageManager();
+              ComponentName classic = new ComponentName(getContext(), getContext().getPackageName() + ".MainActivityClassic");
+              ComponentName ultron = new ComponentName(getContext(), getContext().getPackageName() + ".MainActivityUltron");
+              try {
+                ComponentName enabled = "ultron".equals(theme) ? ultron : classic;
+                ComponentName disabled = "ultron".equals(theme) ? classic : ultron;
+                pm.setComponentEnabledSetting(enabled, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
+                pm.setComponentEnabledSetting(disabled, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+                call.resolve();
+              } catch (Exception error) {
+                call.reject("Não foi possível alterar o ícone do aplicativo.", error);
+              }
             }
           }
           EOF
@@ -366,11 +399,26 @@ jobs:
           activity = next((node for node in app.findall("activity") if node.get(android + "name") == ".MainActivity"), None)
           if activity is None:
               raise SystemExit("MainActivity não encontrada no AndroidManifest.xml")
-          intent_filter = ET.SubElement(activity, "intent-filter")
-          ET.SubElement(intent_filter, "action", {android + "name": "android.intent.action.VIEW"})
-          ET.SubElement(intent_filter, "category", {android + "name": "android.intent.category.DEFAULT"})
-          ET.SubElement(intent_filter, "category", {android + "name": "android.intent.category.BROWSABLE"})
-          ET.SubElement(intent_filter, "data", {android + "scheme": "jarvis", android + "host": "wake"})
+          for filt in list(activity.findall("intent-filter")):
+              actions = [node.get(android + "name") for node in filt.findall("action")]
+              if "android.intent.action.MAIN" in actions:
+                  activity.remove(filt)
+          wake_filter = ET.SubElement(activity, "intent-filter")
+          ET.SubElement(wake_filter, "action", {android + "name": "android.intent.action.VIEW"})
+          ET.SubElement(wake_filter, "category", {android + "name": "android.intent.category.DEFAULT"})
+          ET.SubElement(wake_filter, "category", {android + "name": "android.intent.category.BROWSABLE"})
+          ET.SubElement(wake_filter, "data", {android + "scheme": "jarvis", android + "host": "wake"})
+          for alias_name, icon_name, enabled in ((".MainActivityClassic", "@mipmap/ic_launcher", "true"), (".MainActivityUltron", "@mipmap/ic_launcher_ultron", "false")):
+              alias = next((node for node in app.findall("activity-alias") if node.get(android + "name") == alias_name), None)
+              if alias is None:
+                  alias = ET.SubElement(app, "activity-alias", {
+                      android + "name": alias_name, android + "targetActivity": ".MainActivity",
+                      android + "enabled": enabled, android + "exported": "true",
+                      android + "icon": icon_name, android + "label": "JARVIS IA"
+                  })
+              launcher = ET.SubElement(alias, "intent-filter")
+              ET.SubElement(launcher, "action", {android + "name": "android.intent.action.MAIN"})
+              ET.SubElement(launcher, "category", {android + "name": "android.intent.category.LAUNCHER"})
           tree.write(path, encoding="utf-8", xml_declaration=True)
           ET.parse(path)
           PY
@@ -402,6 +450,23 @@ jobs:
           </adaptive-icon>
           EOF
           cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          cat > android/app/src/main/res/values/jarvis_ultron_colors.xml <<'EOF'
+          <resources><color name="jarvis_ultron_icon_background">#160407</color></resources>
+          EOF
+          cat > android/app/src/main/res/drawable/jarvis_ultron_launcher_foreground.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <path android:fillColor="#00000000" android:strokeColor="#FF414B" android:strokeWidth="2.5" android:pathData="M54,12 A42,42 0,1 0,54 96 A42,42 0,1 0,54 12"/>
+            <path android:fillColor="#00000000" android:strokeColor="#FF9A9D" android:strokeWidth="1.5" android:pathData="M54,5 C86,20 99,44 92,67 C84,91 59,101 34,88 C9,75 7,43 25,23 C33,14 43,9 54,5"/>
+            <path android:fillColor="#FFFFF0" android:pathData="M38,72 L38,35 L49,35 L54,44 L59,35 L70,35 L70,72 L60,72 L60,52 L54,61 L48,52 L48,72 Z"/>
+          </vector>
+          EOF
+          cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_ultron.xml <<'EOF'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@color/jarvis_ultron_icon_background"/>
+            <foreground android:drawable="@drawable/jarvis_ultron_launcher_foreground"/>
+          </adaptive-icon>
+          EOF
+          cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_ultron.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_ultron_round.xml
 
       - name: Build debug APK
         working-directory: android
