@@ -54,16 +54,19 @@ class NativeOrbView(context: Context, ultron: Boolean) : GLSurfaceView(context) 
             GLES20.glEnable(GLES20.GL_BLEND)
             GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE)
             GLES20.glEnable(GLES20.GL_DEPTH_TEST)
-            program = link(VERTEX, FRAGMENT)
-            position = GLES20.glGetAttribLocation(program, "aPosition")
-            normal = GLES20.glGetAttribLocation(program, "aNormal")
-            matrix = GLES20.glGetUniformLocation(program, "uMvp")
-            timeLoc = GLES20.glGetUniformLocation(program, "uTime")
-            colorLoc = GLES20.glGetUniformLocation(program, "uColor")
-            modeLoc = GLES20.glGetUniformLocation(program, "uMode")
-            buildSphere()
-            buildRings()
-            buildParticles()
+            // A shader/driver failure must not terminate the whole Android app.
+            program = runCatching { link(VERTEX, FRAGMENT) }.getOrDefault(0)
+            if (program != 0) {
+                position = GLES20.glGetAttribLocation(program, "aPosition")
+                normal = GLES20.glGetAttribLocation(program, "aNormal")
+                matrix = GLES20.glGetUniformLocation(program, "uMvp")
+                timeLoc = GLES20.glGetUniformLocation(program, "uTime")
+                colorLoc = GLES20.glGetUniformLocation(program, "uColor")
+                modeLoc = GLES20.glGetUniformLocation(program, "uMode")
+                buildSphere()
+                buildRings()
+                buildParticles()
+            }
             start = System.nanoTime()
         }
 
@@ -80,6 +83,7 @@ class NativeOrbView(context: Context, ultron: Boolean) : GLSurfaceView(context) 
             val g = if (red) .10f else .68f
             val b = if (red) .08f else 1f
             GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
+            if (program == 0) return
             GLES20.glUseProgram(program)
             GLES20.glUniform1f(timeLoc, t)
             GLES20.glUniform3f(colorLoc, r, g, b)
@@ -122,9 +126,14 @@ class NativeOrbView(context: Context, ultron: Boolean) : GLSurfaceView(context) 
         }
 
         private fun buildSphere() {
-            val data = ArrayList<Float>()
-            val lat = 64
-            val lon = 96
+            // Primitive arrays avoid hundreds of thousands of boxed Float allocations at launch.
+            val lat = 48
+            val lon = 72
+            val data = FloatArray(lat * lon * 6 * 6)
+            var offset = 0
+            fun put(p: FloatArray) {
+                for (value in p) data[offset++] = value
+            }
             for (y in 0 until lat) for (x in 0 until lon) {
                 val a0 = -PI / 2 + PI * y / lat
                 val a1 = -PI / 2 + PI * (y + 1) / lat
@@ -132,10 +141,10 @@ class NativeOrbView(context: Context, ultron: Boolean) : GLSurfaceView(context) 
                 val b1 = 2 * PI * (x + 1) / lon
                 val p00 = point(a0, b0); val p01 = point(a0, b1)
                 val p10 = point(a1, b0); val p11 = point(a1, b1)
-                add(data, p00); add(data, p10); add(data, p11)
-                add(data, p00); add(data, p11); add(data, p01)
+                put(p00); put(p10); put(p11)
+                put(p00); put(p11); put(p01)
             }
-            sphereCount = data.size / 6
+            sphereCount = offset / 6
             sphere = floats(data)
         }
         private fun point(a: Double, b: Double): FloatArray {
@@ -145,34 +154,44 @@ class NativeOrbView(context: Context, ultron: Boolean) : GLSurfaceView(context) 
         private fun add(out: MutableList<Float>, p: FloatArray) { p.forEach { out.add(it) } }
 
         private fun buildRings() {
-            val out = ArrayList<Float>()
+            val out = FloatArray(181 * 6)
+            var offset = 0
             for (i in 0..180) {
                 val a = i * PI / 90
-                out.add(cos(a).toFloat()); out.add(sin(a).toFloat()); out.add(0f)
-                out.add(0f); out.add(0f); out.add(1f)
+                out[offset++] = cos(a).toFloat()
+                out[offset++] = sin(a).toFloat()
+                out[offset++] = 0f
+                out[offset++] = 0f
+                out[offset++] = 0f
+                out[offset++] = 1f
             }
             ringCount = out.size / 6
             rings = floats(out)
         }
         private fun buildParticles() {
-            val out = ArrayList<Float>()
             val random = Random(71)
             val count = if (ultron) 1800 else 520
+            val out = FloatArray(count * 6)
+            var offset = 0
             repeat(count) {
                 val z = random.nextDouble() * 2 - 1
                 val a = random.nextDouble() * 2 * PI
                 val radius = 1.34 + random.nextDouble() * .48
                 val q = sqrt(1 - z * z)
                 val x = cos(a) * q; val y = z; val zz = sin(a) * q
-                out.add((x * radius).toFloat()); out.add((y * radius).toFloat()); out.add((zz * radius).toFloat())
-                out.add(x.toFloat()); out.add(y.toFloat()); out.add(zz.toFloat())
+                out[offset++] = (x * radius).toFloat()
+                out[offset++] = (y * radius).toFloat()
+                out[offset++] = (zz * radius).toFloat()
+                out[offset++] = x.toFloat()
+                out[offset++] = y.toFloat()
+                out[offset++] = zz.toFloat()
             }
-            particleCount = out.size / 6
+            particleCount = count
             particles = floats(out)
         }
-        private fun floats(values: List<Float>): FloatBuffer {
+        private fun floats(values: FloatArray): FloatBuffer {
             val b = ByteBuffer.allocateDirect(values.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
-            values.forEach { b.put(it) }; b.position(0); return b
+            b.put(values); b.position(0); return b
         }
         private fun link(vs: String, fs: String): Int {
             fun shader(type: Int, source: String): Int {
