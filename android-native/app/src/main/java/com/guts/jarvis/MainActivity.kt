@@ -135,10 +135,20 @@ private data class ChatMessage(val role: String, val content: String)
 @Composable
 private fun AssistantScreen(onModeChanged: (Boolean) -> Unit, onListen: ((String) -> Unit, (String) -> Unit) -> Unit, onSpeak: (String) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val prefs = remember {
-        val masterKey = MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
-        EncryptedSharedPreferences.create(context, "jarvis_secure", masterKey, EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV, EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM)
+    val securePrefs = remember {
+        runCatching {
+            val masterKey = MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
+            EncryptedSharedPreferences.create(context, "jarvis_secure", masterKey, EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV, EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM)
+        }
     }
+    // If Android Keystore initialization fails on a device, keep the UI usable.
+    // The fallback stores chat/settings only; API keys are never persisted there.
+    val prefs = remember(securePrefs) {
+        securePrefs.getOrElse {
+            context.getSharedPreferences("jarvis_local_fallback", Context.MODE_PRIVATE)
+        }
+    }
+    val canStoreApiKeySecurely = securePrefs.isSuccess
     var provider by remember { mutableStateOf(prefs.getString("provider", "groq") ?: "groq") }
     var apiKey by remember { mutableStateOf(prefs.getString("api_key", "") ?: "") }
     var model by remember { mutableStateOf(prefs.getString("model", "") ?: "") }
@@ -301,7 +311,16 @@ private fun AssistantScreen(onModeChanged: (Boolean) -> Unit, onListen: ((String
                 },
                 confirmButton = {
                     TextButton(onClick = {
-                        prefs.edit().putString("provider", provider).putString("api_key", apiKey.trim()).putString("model", model.trim()).apply()
+                        val editor = prefs.edit()
+                            .putString("provider", provider)
+                            .putString("model", model.trim())
+                        if (canStoreApiKeySecurely) {
+                            editor.putString("api_key", apiKey.trim())
+                        } else {
+                            editor.remove("api_key")
+                            voiceStatus = "Armazenamento seguro indisponível: a chave não será salva neste aparelho."
+                        }
+                        editor.apply()
                         showSettings = false
                     }) { Text("SALVAR", color = accent) }
                 },
