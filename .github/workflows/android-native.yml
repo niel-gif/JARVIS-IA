@@ -4,9 +4,6 @@ on:
   workflow_dispatch:
   push:
     branches: [android-native-kotlin]
-    paths:
-      - "android-native/**"
-      - ".github/workflows/android-native.yml"
 permissions:
   contents: read
 jobs:
