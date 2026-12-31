@@ -18,11 +18,15 @@ export default function Orb3D({ color = "#258cff", intensity = 0.9, animated = t
       el.appendChild(canvas);
       // Match OpenUltron's particle density while keeping a conservative
       // GPU budget on mid-range Android phones (including 4 GB devices).
-      const dpr = Math.min(window.devicePixelRatio || 1, 0.85);
-      const side = Math.max(1, Math.floor(Math.min(el.clientWidth, el.clientHeight) * dpr));
+      // Mobile-first budget: keep the neural silhouette, but reduce fragment work
+      // and vertex load on devices with limited memory / integrated GPUs.
       const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4;
-      const grainBudget = memory <= 4 ? 14000 : memory <= 6 ? 19000 : 26000;
-      const grains = Math.min(grainBudget, Math.max(9000, Math.round(side * side * 0.24)));
+      const mobile = window.matchMedia("(max-width: 700px)").matches;
+      const maxDpr = memory <= 4 ? 0.62 : memory <= 6 ? 0.72 : mobile ? 0.8 : 0.9;
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+      const side = Math.max(1, Math.floor(Math.min(el.clientWidth, el.clientHeight) * dpr));
+      const grainBudget = memory <= 4 ? 9000 : memory <= 6 ? 12000 : mobile ? 18000 : 26000;
+      const grains = Math.min(grainBudget, Math.max(7000, Math.round(side * side * 0.20)));
       const neural = NeuralOrb.create(canvas, grains);
       if (neural) {
         const params = new OrbParams();
@@ -31,7 +35,7 @@ export default function Orb3D({ color = "#258cff", intensity = 0.9, animated = t
         let elapsed = 0;
         let lastRender = 0;
         const resize = () => {
-          const currentDpr = Math.min(window.devicePixelRatio || 1, 0.85);
+          const currentDpr = Math.min(window.devicePixelRatio || 1, maxDpr);
           const currentSide = Math.max(1, Math.floor(Math.min(el.clientWidth, el.clientHeight) * currentDpr));
           if (canvas.width !== currentSide || canvas.height !== currentSide) { canvas.width = currentSide; canvas.height = currentSide; }
         };
@@ -42,8 +46,8 @@ export default function Orb3D({ color = "#258cff", intensity = 0.9, animated = t
           const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
           last = now;
           if (animated) elapsed += dt;
-          // Cap GPU work to ~30 FPS on mobile; the animation remains continuous.
-          if (now - lastRender >= 1000 / 30) {
+          // Cap GPU work to 24 FPS; avoid rendering while the tab is backgrounded.
+          if (document.visibilityState === "visible" && now - lastRender >= 1000 / 24) {
             const liveDt = animated ? dt : 0;
             neural.render({
               t: animated ? elapsed : 0,
