@@ -58,13 +58,13 @@ private fun JarvisNativeScreen() {
     val scope = rememberCoroutineScope()
     val accent = if (ultron) Red else Blue
 
-    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF071629), Night, Color(0xFF01040A)))).padding(horizontal = 20.dp, vertical = 12.dp)) {
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF071629), Night, Color(0xFF01040A)))).statusBarsPadding().navigationBarsPadding().imePadding().padding(horizontal = 20.dp, vertical = 12.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column {
                 Text(if (ultron) "U L T R O N" else "J.A.R.V.I.S", color = accent, fontSize = 20.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
                 Text("ASSISTENTE PESSOAL • NATIVO", color = Color(0xFF8299B2), fontSize = 9.sp, letterSpacing = 1.8.sp)
             }
-            TextButton(onClick = { ultron = !ultron }) { Text(if (ultron) "MODO JARVIS" else "MODO ULTRON", color = accent, fontSize = 10.sp) }
+            TextButton(onClick = { ultron = !ultron }) { Text(if (ultron) "IR PARA JARVIS" else "IR PARA ULTRON", color = accent, fontSize = 10.sp) }
         }
         Spacer(Modifier.height(10.dp))
         Box(Modifier.fillMaxWidth().weight(0.9f), contentAlignment = Alignment.Center) { NativeOrb(ultron, Modifier.fillMaxSize(0.94f)) }
