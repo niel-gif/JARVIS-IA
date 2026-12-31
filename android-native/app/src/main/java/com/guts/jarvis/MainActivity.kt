@@ -13,8 +13,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import java.util.Locale
-import androidx.security.crypto.EncryptedSharedPreferences
-import androidx.security.crypto.MasterKey
 import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -135,22 +133,14 @@ private data class ChatMessage(val role: String, val content: String)
 @Composable
 private fun AssistantScreen(onModeChanged: (Boolean) -> Unit, onListen: ((String) -> Unit, (String) -> Unit) -> Unit, onSpeak: (String) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val securePrefs = remember {
-        runCatching {
-            val masterKey = MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
-            EncryptedSharedPreferences.create(context, "jarvis_secure", masterKey, EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV, EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM)
-        }
+    // Avoid synchronous Android Keystore initialization during first composition.
+    // Provider/model/history are local preferences; API keys remain in memory only.
+    val prefs = remember {
+        context.getSharedPreferences("jarvis_local", Context.MODE_PRIVATE)
     }
-    // If Android Keystore initialization fails on a device, keep the UI usable.
-    // The fallback stores chat/settings only; API keys are never persisted there.
-    val prefs = remember(securePrefs) {
-        securePrefs.getOrElse {
-            context.getSharedPreferences("jarvis_local_fallback", Context.MODE_PRIVATE)
-        }
-    }
-    val canStoreApiKeySecurely = securePrefs.isSuccess
+    val canStoreApiKeySecurely = false
     var provider by remember { mutableStateOf(prefs.getString("provider", "groq") ?: "groq") }
-    var apiKey by remember { mutableStateOf(prefs.getString("api_key", "") ?: "") }
+    var apiKey by remember { mutableStateOf("") }
     var model by remember { mutableStateOf(prefs.getString("model", "") ?: "") }
     var showSettings by remember { mutableStateOf(false) }
     var voiceStatus by remember { mutableStateOf<String?>(null) }
@@ -314,11 +304,10 @@ private fun AssistantScreen(onModeChanged: (Boolean) -> Unit, onListen: ((String
                         val editor = prefs.edit()
                             .putString("provider", provider)
                             .putString("model", model.trim())
-                        if (canStoreApiKeySecurely) {
-                            editor.putString("api_key", apiKey.trim())
-                        } else {
-                            editor.remove("api_key")
-                            voiceStatus = "Armazenamento seguro indisponível: a chave não será salva neste aparelho."
+                        // Never persist a provider key in unencrypted preferences.
+                        editor.remove("api_key")
+                        if (apiKey.isNotBlank()) {
+                            voiceStatus = "Por segurança, a API key fica apenas nesta sessão."
                         }
                         editor.apply()
                         showSettings = false
