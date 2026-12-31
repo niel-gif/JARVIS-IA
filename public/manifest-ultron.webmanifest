@@ -1,0 +1,17 @@
+{
+  "name": "JARVIS IA · ULTRON",
+  "short_name": "JARVIS",
+  "description": "JARVIS com identidade visual ULTRON.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080304",
+  "theme_color": "#130304",
+  "icons": [
+    {
+      "src": "/icon-ultron.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
