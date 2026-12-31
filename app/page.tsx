@@ -1,7 +1,5 @@
-"use client";
-
-import JarvisClient from "./JarvisClient";
+import JarvisPageClient from "./JarvisPageClient";
 
 export default function Page() {
-  return <JarvisClient />;
+  return <JarvisPageClient />;
 }
