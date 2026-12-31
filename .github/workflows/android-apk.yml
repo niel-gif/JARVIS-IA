@@ -65,7 +65,7 @@ jobs:
         shell: bash
         run: |
           STRINGS="android/app/src/main/res/values/strings.xml"
-          sed -i 's#<string name="app_name">.*</string>#<string name="app_name">JARVIS IA</string>#' "$STRINGS"
+          sed -i 's#<string name="app_name">.*</string>#<string name="app_name">J.A.R.V.I.S</string>#' "$STRINGS"
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           sed -i '/<application/i\    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />' "$MANIFEST"
           sed -i '/<application/i\    <queries><package android:name="com.whatsapp" /><package android:name="com.google.android.youtube" /><package android:name="com.android.chrome" /><package android:name="com.spotify.music" /><package android:name="com.instagram.android" /><package android:name="org.telegram.messenger" /><package android:name="com.google.android.apps.maps" /><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>' "$MANIFEST"
@@ -414,7 +414,7 @@ jobs:
                   alias = ET.SubElement(app, "activity-alias", {
                       android + "name": alias_name, android + "targetActivity": ".MainActivity",
                       android + "enabled": enabled, android + "exported": "true",
-                      android + "icon": icon_name, android + "label": "JARVIS IA"
+                      android + "icon": icon_name, android + "label": ("ULTRON" if "Ultron" in alias_name else "J.A.R.V.I.S")
                   })
               launcher = ET.SubElement(alias, "intent-filter")
               ET.SubElement(launcher, "action", {android + "name": "android.intent.action.MAIN"})
@@ -437,10 +437,13 @@ jobs:
           EOF
                     cat > android/app/src/main/res/drawable/jarvis_launcher_foreground.xml <<'EOF'
           <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-            <path android:fillColor="#00000000" android:strokeColor="#258CFF" android:strokeWidth="2.2" android:pathData="M54,13 A41,41 0,1 0,54 95 A41,41 0,1 0,54 13"/>
-            <path android:fillColor="#00000000" android:strokeColor="#9DEAFF" android:strokeWidth="1.4" android:pathData="M54,5 C86,20 99,44 92,67 C84,91 59,101 34,88 C9,75 7,43 25,23 C33,14 43,9 54,5"/>
-            <path android:fillColor="#DDF8FF" android:pathData="M38,72 L38,35 L49,35 L54,44 L59,35 L70,35 L70,72 L60,72 L60,52 L54,61 L48,52 L48,72 Z"/>
-            <path android:fillColor="#FFFFFF" android:pathData="M54,49 A5,5 0,1 0,54 59 A5,5 0,1 0,54 49"/>
+            <path android:fillColor="#071A38" android:pathData="M0,0h108v108h-108z"/>
+            <path android:fillColor="#00000000" android:strokeColor="#27DDFB" android:strokeWidth="2.6" android:pathData="M54,8 A46,46 0,1 0,54 100 A46,46 0,1 0,54 8"/>
+            <path android:fillColor="#00000000" android:strokeColor="#42BFFF" android:strokeWidth="1.2" android:pathData="M54,17 A37,37 0,1 0,54 91 A37,37 0,1 0,54 17"/>
+            <path android:fillColor="#00000000" android:strokeColor="#78E9FF" android:strokeWidth="2.8" android:pathData="M54,29 A25,25 0,1 0,54 79 A25,25 0,1 0,54 29"/>
+            <path android:fillColor="#00000000" android:strokeColor="#9AF4FF" android:strokeWidth="1.1" android:pathData="M54,3 L54,14 M54,94 L54,105 M3,54 L14,54 M94,54 L105,54 M18,18 L25,25 M83,83 L90,90 M90,18 L83,25 M25,83 L18,90"/>
+            <path android:fillColor="#C9F8FF" android:pathData="M43,58 L43,43 L49,43 L54,49 L59,43 L65,43 L65,58 L60,58 L60,51 L54,57 L48,51 L48,58 Z"/>
+            <path android:fillColor="#FFFFFF" android:pathData="M54,62 A2.8,2.8 0,1 0,54 67.6 A2.8,2.8 0,1 0,54 62"/>
           </vector>
           EOF
           cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
@@ -455,9 +458,9 @@ jobs:
           EOF
           cat > android/app/src/main/res/drawable/jarvis_ultron_launcher_foreground.xml <<'EOF'
           <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-            <path android:fillColor="#00000000" android:strokeColor="#FF414B" android:strokeWidth="2.5" android:pathData="M54,12 A42,42 0,1 0,54 96 A42,42 0,1 0,54 12"/>
-            <path android:fillColor="#00000000" android:strokeColor="#FF9A9D" android:strokeWidth="1.5" android:pathData="M54,5 C86,20 99,44 92,67 C84,91 59,101 34,88 C9,75 7,43 25,23 C33,14 43,9 54,5"/>
-            <path android:fillColor="#FFFFF0" android:pathData="M38,72 L38,35 L49,35 L54,44 L59,35 L70,35 L70,72 L60,72 L60,52 L54,61 L48,52 L48,72 Z"/>
+            <path android:fillColor="#050203" android:pathData="M0,0h108v108h-108z"/>
+            <path android:fillColor="#E00012" android:pathData="M12,20 L29,35 L44,48 L45,55 L37,52 L18,35 Z M96,20 L79,35 L64,48 L63,55 L71,52 L90,35 Z M17,37 L31,49 L40,62 L48,64 L48,58 L60,58 L60,64 L68,62 L77,49 L91,37 L82,69 L68,89 L60,84 L60,73 L48,73 L48,84 L40,89 L26,69 Z"/>
+            <path android:fillColor="#FF1720" android:pathData="M44,57 L64,57 L64,66 L44,66 Z"/>
           </vector>
           EOF
           cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_ultron.xml <<'EOF'
