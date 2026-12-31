@@ -130,10 +130,10 @@ export default function Home() {
         const result = await AppLauncher.openUrl({ url: packages[app] });
         if (!result.completed) throw new Error("Android não confirmou a abertura.");
         await Haptics.impact({ style: ImpactStyle.Light }).catch(() => undefined);
-        setMessages(current => [...current, { role:"user", content:text }, { role:"assistant", content:`Abrindo ${appMatch[1]}.` }].slice(-40));
+        setMessages(current => [...current, { role:"user" as const, content:text }, { role:"assistant" as const, content:`Abrindo ${appMatch[1]}.` }].slice(-40));
         setMessage(""); setNotice("");
       } catch {
-        setMessages(current => [...current, { role:"user", content:text }, { role:"assistant", content:`Não consegui abrir ${appMatch[1]}. Verifique se está instalado.` }].slice(-40));
+        setMessages(current => [...current, { role:"user" as const, content:text }, { role:"assistant" as const, content:`Não consegui abrir ${appMatch[1]}. Verifique se está instalado.` }].slice(-40));
         setMessage("");
       }
       return;
