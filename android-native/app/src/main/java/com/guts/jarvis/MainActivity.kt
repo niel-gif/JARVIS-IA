@@ -134,7 +134,10 @@ private data class ChatMessage(val role: String, val content: String)
 @Composable
 private fun AssistantScreen(onModeChanged: (Boolean) -> Unit, onListen: ((String) -> Unit, (String) -> Unit) -> Unit, onSpeak: (String) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val prefs = remember {\n        val masterKey = MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()\n        EncryptedSharedPreferences.create(context, "jarvis_secure", masterKey, EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV, EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM)\n    }
+    val prefs = remember {
+        val masterKey = MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
+        EncryptedSharedPreferences.create(context, "jarvis_secure", masterKey, EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV, EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM)
+    }
     var provider by remember { mutableStateOf(prefs.getString("provider", "groq") ?: "groq") }
     var apiKey by remember { mutableStateOf(prefs.getString("api_key", "") ?: "") }
     var model by remember { mutableStateOf(prefs.getString("model", "") ?: "") }
