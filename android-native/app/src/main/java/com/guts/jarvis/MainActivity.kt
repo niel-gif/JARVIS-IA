@@ -13,6 +13,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import java.util.Locale
+import androidx.security.crypto.EncryptedSharedPreferences
+import androidx.security.crypto.MasterKey
 import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -132,7 +134,7 @@ private data class ChatMessage(val role: String, val content: String)
 @Composable
 private fun AssistantScreen(onModeChanged: (Boolean) -> Unit, onListen: ((String) -> Unit, (String) -> Unit) -> Unit, onSpeak: (String) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val prefs = remember { context.getSharedPreferences("jarvis_native", Context.MODE_PRIVATE) }
+    val prefs = remember {\n        val masterKey = MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()\n        EncryptedSharedPreferences.create(context, "jarvis_secure", masterKey, EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV, EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM)\n    }
     var provider by remember { mutableStateOf(prefs.getString("provider", "groq") ?: "groq") }
     var apiKey by remember { mutableStateOf(prefs.getString("api_key", "") ?: "") }
     var model by remember { mutableStateOf(prefs.getString("model", "") ?: "") }
@@ -266,7 +268,7 @@ private fun AssistantScreen(onModeChanged: (Boolean) -> Unit, onListen: ((String
                         }
                         OutlinedTextField(value = apiKey, onValueChange = { apiKey = it }, label = { Text("API key (opcional para Groq configurado no servidor)") }, singleLine = true)
                         OutlinedTextField(value = model, onValueChange = { model = it }, label = { Text("Modelo (opcional)") }, singleLine = true)
-                        Text("A chave fica no armazenamento privado deste app e é enviada ao provedor escolhido pelo servidor JARVIS. Não compartilhe sua chave.", color = Muted, fontSize = 10.sp)
+                        Text("A chave é guardada criptografada neste aparelho e enviada por HTTPS ao provedor escolhido. Não compartilhe sua chave.", color = Muted, fontSize = 10.sp)
                     }
                 },
                 confirmButton = {
