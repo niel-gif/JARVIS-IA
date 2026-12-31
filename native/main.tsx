@@ -1,6 +1,6 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import Home from "../app/page";
+import Home from "../app/JarvisClient";
 import "../app/globals.css";
 
 declare global { interface Window { JARVIS_API_BASE?: string } }
